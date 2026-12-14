@@ -3,2035 +3,1895 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>대한민국 진급·승진 시뮬레이터 | K-PROMOTION 3D</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <title>J.A.R.V.I.S. OS v6.0 - Smart Context, Math & Live News</title>
   <style>
     :root {
-      --bg-dark: #070b14;
-      --panel-bg: rgba(12, 18, 32, 0.88);
-      --kr-blue: #0047a0;
-      --kr-red: #cd2e3a;
-      --gold: #f5b942;
+      --bg-color: #03070c;
+      --panel-bg: rgba(8, 22, 36, 0.84);
+      --primary: #00f0ff;
+      --primary-dim: rgba(0, 240, 255, 0.25);
+      --primary-glow: rgba(0, 240, 255, 0.65);
+      --accent: #52ffa8;
+      --warn: #ff4d4d;
+      --text-main: #e6f7ff;
+      --text-muted: #6c9bb0;
+      --hud-opacity: 1;
+      --font-mono: 'Consolas', 'Courier New', monospace;
+      --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
     }
-    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+    body.theme-combat {
+      --bg-color: #0d0303;
+      --panel-bg: rgba(36, 10, 10, 0.86);
+      --primary: #ff3b3b;
+      --primary-dim: rgba(255, 59, 59, 0.28);
+      --primary-glow: rgba(255, 59, 59, 0.7);
+      --accent: #ffb800;
+      --text-main: #ffeaea;
+      --text-muted: #b06c6c;
+    }
+
+    body.theme-stealth {
+      --bg-color: #05040d;
+      --panel-bg: rgba(18, 14, 38, 0.86);
+      --primary: #a855f7;
+      --primary-dim: rgba(168, 85, 247, 0.28);
+      --primary-glow: rgba(168, 85, 247, 0.65);
+      --accent: #38bdf8;
+      --text-main: #f3e8ff;
+      --text-muted: #8b7aa8;
+    }
+
+    body.mode-meal {
+      --panel-bg: rgba(6, 28, 32, 0.86);
+      --primary: #22d3ee;
+      --accent: #a3e635;
+    }
+
+    body.mode-sleep {
+      --hud-opacity: 0.42;
+    }
+
+    body.mode-sleep .ring,
+    body.mode-sleep .core-center {
+      animation-play-state: paused !important;
+      opacity: 0.35;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      margin: 0;
-      background-color: var(--bg-dark);
-      color: #f8fafc;
-      font-family: 'Noto Sans KR', sans-serif;
-      overflow-x: hidden;
-      touch-action: manipulation;
+      background-color: var(--bg-color);
+      background-image:
+        radial-gradient(circle at 50% 45%, var(--primary-dim) 0%, transparent 62%),
+        radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+        radial-gradient(var(--primary-dim) 1px, transparent 1px);
+      background-size: 100% 100%, 90px 90px, 150px 150px;
+      background-position: 0 0, 0 0, 45px 65px;
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      user-select: none;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
-    .font-mono-num { font-family: 'JetBrains Mono', monospace; }
-    .glass-panel {
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 10px 18px 5px;
+      font-family: var(--font-mono);
+      z-index: 15;
+      opacity: var(--hud-opacity);
+    }
+
+    .brand {
+      font-size: 1.1rem;
+      font-weight: bold;
+      letter-spacing: 0.3em;
+      color: var(--primary);
+      text-shadow: 0 0 12px var(--primary-glow);
+    }
+
+    .mode-pills {
+      display: flex;
+      gap: 5px;
+      margin-top: 5px;
+      flex-wrap: wrap;
+    }
+
+    .mode-pill {
+      font-size: 0.62rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--primary-dim);
       background: var(--panel-bg);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-muted);
     }
-    .taegeuk-gradient {
-      background: linear-gradient(135deg, rgba(205, 46, 58, 0.18) 0%, rgba(15, 23, 42, 0.92) 50%, rgba(0, 71, 160, 0.22) 100%);
-    }
-    .btn-primary {
-      background: linear-gradient(135deg, #0047a0 0%, #1d4ed8 100%);
-      transition: all 0.18s ease;
-    }
-    .btn-primary:hover:not(:disabled) { filter: brightness(1.15); transform: translateY(-1px); }
-    .btn-gold {
-      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-      color: #09090b;
-      font-weight: 900;
-      transition: all 0.18s ease;
-    }
-    .btn-gold:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
-    .btn-primary:disabled, .btn-gold:disabled { opacity: 0.4; cursor: not-allowed; }
 
-    /* 조준점 */
-    #crosshair {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      width: 14px;
-      height: 14px;
-      transform: translate(-50%, -50%);
-      pointer-events: none;
-      z-index: 25;
+    .mode-pill.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: bold;
     }
-    #crosshair::before, #crosshair::after {
-      content: '';
+
+    .timer-hud {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel-bg);
+      border: 1px solid var(--primary);
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--accent);
+    }
+    .timer-hud.active { display: flex; }
+    .timer-hud button {
+      background: none;
+      border: 1px solid var(--warn);
+      color: var(--warn);
+      font-size: 0.68rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .clock-box { text-align: right; }
+    #clock-time { font-size: 1.06rem; font-weight: bold; color: var(--text-main); }
+    #clock-date { font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
+
+    main {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0 16px;
+      overflow: hidden;
+    }
+
+    .left-hud {
       position: absolute;
-      background: rgba(255, 255, 255, 0.85);
-    }
-    #crosshair::before { top: 6px; left: 0; width: 14px; height: 2px; }
-    #crosshair::after { left: 6px; top: 0; width: 2px; height: 14px; }
-
-    /* 패드 / 모바일 화면 회전 드래그 패드 */
-    #touch-look-pad {
-      touch-action: none;
-    }
-    .pad-btn {
-      touch-action: none;
+      top: 6px;
+      left: 18px;
+      width: 256px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 10;
+      opacity: var(--hud-opacity);
     }
 
-    ::-webkit-scrollbar { width: 5px; }
-    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); }
-    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 3px; }
+    .hud-card {
+      background: rgba(5, 14, 24, 0.7);
+      border-left: 2px solid var(--primary);
+      padding: 7px 10px;
+      border-radius: 0 4px 4px 0;
+      backdrop-filter: blur(4px);
+    }
+
+    .hud-card-title {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--primary);
+      letter-spacing: 0.12em;
+      margin-bottom: 4px;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .activity-log-list {
+      max-height: 115px;
+      overflow-y: auto;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      line-height: 1.4;
+      color: var(--text-muted);
+    }
+
+    .log-entry { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .log-entry.info { color: var(--primary); }
+    .log-entry.warn { color: var(--warn); }
+    .log-entry.ok { color: var(--accent); }
+
+    .memory-list {
+      max-height: 92px;
+      overflow-y: auto;
+      font-size: 0.72rem;
+      line-height: 1.38;
+      color: var(--text-main);
+    }
+    .memory-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 2px 0;
+      border-bottom: 1px dashed rgba(255,255,255,0.08);
+    }
+    .memory-del { color: var(--warn); cursor: pointer; font-size: 0.7rem; padding: 0 4px; }
+
+    .quick-menu {
+      position: absolute;
+      right: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      z-index: 15;
+      width: 206px;
+      opacity: var(--hud-opacity);
+    }
+
+    .quick-menu-title {
+      font-family: var(--font-mono);
+      font-size: 0.63rem;
+      color: var(--primary);
+      letter-spacing: 0.12em;
+      text-align: right;
+      margin-top: 2px;
+      opacity: 0.9;
+    }
+
+    .quick-btn {
+      background: var(--panel-bg);
+      border: 1px solid var(--primary-dim);
+      border-right: 3px solid var(--primary);
+      color: var(--text-main);
+      padding: 7px 10px;
+      font-size: 0.77rem;
+      text-align: left;
+      cursor: pointer;
+      border-radius: 4px;
+      backdrop-filter: blur(6px);
+      transition: all 0.1s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .quick-btn:hover {
+      background: var(--primary-dim);
+      border-color: var(--primary);
+      transform: translateX(-2px);
+    }
+
+    .quick-btn.mode-active {
+      border-color: var(--accent);
+      background: rgba(82, 255, 168, 0.15);
+      color: var(--accent);
+      font-weight: bold;
+    }
+
+    .quick-btn span.num {
+      font-family: var(--font-mono);
+      color: var(--primary);
+      font-weight: bold;
+      font-size: 0.73rem;
+    }
+
+    .mode-tag {
+      font-family: var(--font-mono);
+      font-size: 0.61rem;
+      padding: 1px 5px;
+      border-radius: 3px;
+      border: 1px solid currentColor;
+    }
+
+    .core-wrapper {
+      position: relative;
+      width: 192px;
+      height: 192px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      margin-bottom: 5px;
+      opacity: var(--hud-opacity);
+    }
+
+    #visualizer-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 2px solid var(--primary);
+      box-shadow: 0 0 14px var(--primary-dim), inset 0 0 14px var(--primary-dim);
+    }
+
+    .ring-outer { width: 154px; height: 154px; border-style: dashed; animation: spin-cw 20s linear infinite; }
+    .ring-mid { width: 120px; height: 120px; border: 3px dotted var(--primary); animation: spin-ccw 12s linear infinite; }
+    .ring-inner { width: 88px; height: 88px; border: 2px solid var(--primary); opacity: 0.8; animation: spin-cw 8s linear infinite; }
+
+    .core-center {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, var(--primary) 48%, transparent 92%);
+      box-shadow: 0 0 26px var(--primary), 0 0 48px var(--primary-glow);
+    }
+
+    .core-wrapper.listening .core-center {
+      background: radial-gradient(circle, #ffffff 0%, var(--accent) 52%, transparent 92%);
+      box-shadow: 0 0 32px var(--accent);
+      animation: pulse-fast 0.55s infinite alternate;
+    }
+
+    .core-wrapper.speaking .core-center { animation: speak-wave 0.22s infinite alternate; }
+
+    @keyframes spin-cw { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes spin-ccw { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+    @keyframes pulse-fast { from { transform: scale(0.95); } to { transform: scale(1.12); } }
+    @keyframes speak-wave {
+      from { transform: scale(0.92); box-shadow: 0 0 22px var(--primary); }
+      to { transform: scale(1.16); box-shadow: 0 0 46px var(--primary-glow); }
+    }
+
+    .status-label {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.28em;
+      color: var(--primary);
+      margin-bottom: 3px;
+    }
+
+    .user-transcript {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      min-height: 17px;
+      margin-bottom: 4px;
+      text-align: center;
+      max-width: 620px;
+    }
+
+    .ai-response-box {
+      max-width: 640px;
+      width: 100%;
+      max-height: 172px;
+      overflow-y: auto;
+      text-align: center;
+      font-size: 0.95rem;
+      line-height: 1.58;
+      color: var(--text-main);
+      padding: 10px 15px;
+      background: rgba(5, 16, 28, 0.76);
+      border-top: 1px solid var(--primary-dim);
+      border-bottom: 1px solid var(--primary-dim);
+      border-radius: 6px;
+      user-select: text;
+    }
+
+    .control-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      z-index: 20;
+      flex-wrap: wrap;
+    }
+
+    .cmd-input {
+      width: 295px;
+      max-width: 54vw;
+      background: rgba(6, 18, 30, 0.94);
+      border: 1px solid var(--primary-dim);
+      color: var(--text-main);
+      padding: 8px 11px;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .cmd-input:focus { border-color: var(--primary); box-shadow: 0 0 10px var(--primary-dim); }
+
+    .hud-btn {
+      background: rgba(10, 28, 44, 0.94);
+      border: 1px solid var(--primary-dim);
+      color: var(--text-main);
+      padding: 7px 10px;
+      border-radius: 4px;
+      font-size: 0.77rem;
+      cursor: pointer;
+      transition: all 0.12s;
+      white-space: nowrap;
+    }
+
+    .hud-btn:hover { border-color: var(--primary); background: var(--primary-dim); }
+    .hud-btn.active { border-color: var(--accent); color: var(--accent); }
+    .hud-btn.danger:hover { border-color: var(--warn); color: var(--warn); }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 18px 9px;
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .status-online { color: var(--accent); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 12, 0.88);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 14px;
+    }
+
+    .modal-backdrop.hidden { display: none; }
+
+    .modal-card {
+      background: #071320;
+      border: 1px solid var(--primary);
+      box-shadow: 0 0 30px var(--primary-dim);
+      border-radius: 8px;
+      width: 100%;
+      max-width: 540px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      padding: 20px;
+      color: var(--text-main);
+    }
+
+    .newspaper-card {
+      background: #f4efe6;
+      color: #16181d;
+      border: 3px double #16181d;
+      border-radius: 4px;
+      max-width: 720px;
+      font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', serif;
+    }
+
+    .paper-masthead { text-align: center; border-bottom: 2px solid #16181d; padding-bottom: 10px; margin-bottom: 12px; }
+    .paper-title { font-size: 1.42rem; font-weight: 900; letter-spacing: 0.14em; }
+    .paper-meta {
+      font-size: 0.72rem; color: #444; margin-top: 4px;
+      display: flex; justify-content: space-between; border-top: 1px solid #888; padding-top: 4px;
+    }
+    .paper-headline { font-size: 1.12rem; font-weight: 800; margin-bottom: 8px; }
+    .paper-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 0.82rem; line-height: 1.48; }
+    .paper-box { border: 1px solid #222; padding: 9px; background: rgba(255, 255, 255, 0.72); }
+    .paper-box h4 { font-size: 0.84rem; border-bottom: 1px solid #222; padding-bottom: 3px; margin-bottom: 5px; }
+    .news-list { list-style: none; padding: 0; }
+    .news-list li { margin-bottom: 5px; border-bottom: 1px dotted #aaa; padding-bottom: 4px; }
+    .news-list a { color: #0b3d91; text-decoration: none; font-weight: 600; }
+
+    .game-tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    .game-board {
+      background: rgba(3, 10, 18, 0.88);
+      border: 1px solid var(--primary-dim);
+      border-radius: 6px;
+      padding: 13px;
+      margin-bottom: 10px;
+    }
+    .game-score-bar {
+      display: flex; justify-content: space-between;
+      font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent); margin-bottom: 8px;
+    }
+    .game-prompt { font-size: 0.92rem; line-height: 1.52; margin-bottom: 10px; }
+    .game-choices { display: flex; flex-direction: column; gap: 6px; }
+
+    .reaction-pad {
+      height: 110px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 1.05rem;
+      cursor: pointer;
+      border: 1px solid var(--primary);
+      background: rgba(255, 77, 77, 0.25);
+      color: #fff;
+    }
+    .reaction-pad.go {
+      background: rgba(82, 255, 168, 0.35);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .modal-card h2 { font-size: 1.04rem; color: var(--primary); margin-bottom: 8px; }
+    .modal-card p { font-size: 0.83rem; color: var(--text-muted); line-height: 1.48; margin-bottom: 10px; }
+
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 0.74rem; color: var(--primary); margin-bottom: 4px; }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%; background: #030a12; border: 1px solid var(--primary-dim);
+      color: var(--text-main); padding: 8px 10px; border-radius: 4px;
+      font-size: 0.84rem; font-family: inherit; outline: none;
+    }
+
+    .timetable-grid { display: grid; grid-template-columns: 42px 1fr; gap: 6px; align-items: center; }
+    .timetable-grid span { font-family: var(--font-mono); font-size: 0.76rem; color: var(--accent); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 7px; margin-top: 12px; flex-wrap: wrap; }
+
+    @media (max-width: 900px) {
+      .left-hud { display: none; }
+      .quick-menu {
+        position: static; transform: none; width: 100%; max-width: 460px; margin-top: 5px;
+        display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+      }
+      .quick-menu-title { grid-column: span 2; text-align: left; }
+      .quick-btn { padding: 6px 9px; font-size: 0.73rem; }
+      .core-wrapper { width: 130px; height: 130px; margin-bottom: 3px; }
+      .ring-outer { width: 110px; height: 110px; }
+      .ring-mid { width: 86px; height: 86px; }
+      .ring-inner { width: 62px; height: 62px; }
+      .core-center { width: 35px; height: 35px; }
+      .ai-response-box { max-height: 112px; font-size: 0.85rem; }
+      .paper-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
-<body class="min-h-screen">
+<body>
 
-  <!-- ===================================================================== -->
-  <!-- 1. 처음 화면 (대한민국 메인 로비)                                      -->
-  <!-- ===================================================================== -->
-  <div id="screen-lobby" class="min-h-screen taegeuk-gradient flex flex-col justify-between">
-    <header class="border-b border-white/10 bg-slate-950/70 backdrop-blur-md px-4 py-3">
-      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <svg width="36" height="36" viewBox="0 0 100 100" class="rounded-full shadow-lg bg-white p-0.5">
-            <circle cx="50" cy="50" r="48" fill="#ffffff"/>
-            <path d="M50,2 A48,48 0 0,1 50,98 A24,24 0 0,1 50,50 A24,24 0 0,0 50,2 Z" fill="#cd2e3a"/>
-            <path d="M50,98 A48,48 0 0,1 50,2 A24,24 0 0,1 50,50 A24,24 0 0,0 50,98 Z" fill="#0047a0"/>
-          </svg>
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="text-lg font-black tracking-tight text-white">대한민국 진급·승진 시뮬레이터</span>
-              <span class="text-[11px] px-2 py-0.5 rounded bg-blue-500/20 border border-blue-400/40 text-blue-300 font-bold">3D FPS</span>
-            </div>
-            <p class="text-[11px] text-slate-400">REPUBLIC OF KOREA · HIERARCHY &amp; TYCOON SIMULATOR</p>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 border border-amber-400/35 text-xs">
-            <button id="btn-bgm-toggle" onclick="toggleBgmMute()" class="font-bold text-amber-300 hover:text-amber-200 flex items-center gap-1">
-              <span id="bgm-icon">🔊</span>
-              <span id="bgm-label">웅장 BGM ON</span>
-            </button>
-            <input id="bgm-volume" type="range" min="0" max="100" value="45" oninput="setBgmVolume(this.value)"
-              class="w-16 accent-amber-400 cursor-pointer" title="BGM 볼륨" />
-          </div>
-
-          <span id="sync-badge" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-900 border border-emerald-500/40 text-emerald-400 font-bold">
-            ● 로컬 실시간 동기화
-          </span>
-          <button onclick="openFirebaseModal()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-white/15 text-slate-200 font-bold transition">
-            ⚙ Firebase 설정
-          </button>
-          <div id="lobby-user-badge" class="text-xs px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-300 font-bold">
-            시민_001
-          </div>
-        </div>
+  <header>
+    <div>
+      <div class="brand">J.A.R.V.I.S.</div>
+      <div class="mode-pills">
+        <span class="mode-pill active" id="pill-active-mode">MODE: ACTIVE</span>
+        <span class="mode-pill" id="pill-protocol">PROTO: STANDARD</span>
+        <span class="mode-pill active" id="pill-engine">AI: v6.0 CONTEXT</span>
       </div>
-    </header>
+    </div>
 
-    <main class="max-w-7xl w-full mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-      <div class="lg:col-span-7 glass-panel rounded-3xl p-6 sm:p-8 flex flex-col justify-between space-y-6 relative overflow-hidden">
-        <svg viewBox="0 0 220 320" class="absolute right-4 bottom-4 w-56 h-72 opacity-15 pointer-events-none text-blue-300" fill="currentColor">
-          <path d="M125,18 L148,26 L165,45 L154,72 L138,92 L144,122 L158,155 L162,195 L150,235 L132,262 L105,274 L84,264 L78,236 L88,205 L82,175 L64,152 L55,126 L72,102 L68,78 L88,56 L104,32 Z M72,292 Q86,287 98,294 Q85,303 72,292 Z"/>
-        </svg>
+    <div class="timer-hud" id="timer-hud">
+      <span>⏱ TIMER</span>
+      <strong id="timer-display">00:00</strong>
+      <button onclick="cancelTimer()">취소</button>
+    </div>
 
-        <div class="space-y-3 relative z-10">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-bold text-amber-300">
-            <span>🇰🇷 대한민국 계급 사회 · 1인칭 3D 오픈 필드</span>
-          </div>
-          <h1 class="text-3xl sm:text-4xl font-black text-white leading-tight">
-            이병·사원에서 시작해<br/>
-            <span class="text-amber-400">대한민국 대통령</span>으로 도약하라
-          </h1>
-          <p class="text-sm text-slate-300 leading-relaxed max-w-2xl">
-            실제 복무·근무 시간과 상급자(AI 시민 40명 + 접속 친구)의 T/O(정원) 경쟁을 뚫고 진급하세요.
-            최고 지위에 오르면 직접 대한민국의 시설을 건설하고 국정을 조율하는 <strong>대통령 국정 타이쿤</strong>이 열립니다.
-          </p>
-        </div>
+    <div class="clock-box">
+      <div id="clock-time">00:00:00</div>
+      <div id="clock-date">2026/00/00</div>
+    </div>
+  </header>
 
-        <div class="rounded-2xl bg-slate-950/80 border border-white/10 p-4 space-y-3 relative z-10">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-300">시민 등록 및 계정 로그인</span>
-            <span id="auth-status-text" class="text-[11px] text-slate-400">닉네임 또는 Google 계정 연동</span>
-          </div>
-          <div class="flex flex-col sm:flex-row gap-2">
-            <input id="nickname-input" type="text" maxlength="12" placeholder="이름 / 닉네임 입력"
-              class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/15 text-sm text-white focus:outline-none focus:border-amber-400" />
-            <button onclick="saveNickname()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white transition">
-              이름 확정
-            </button>
-            <button onclick="loginWithGoogle()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-200 text-slate-950 text-xs font-black transition flex items-center justify-center gap-1.5">
-              <span>G</span> Google 로그인
-            </button>
-          </div>
-        </div>
-
-        <div class="space-y-3 relative z-10">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <button onclick="openTrackModal('solo')" class="btn-gold py-4 px-5 rounded-2xl text-sm shadow-xl flex items-center justify-center gap-2">
-              <span>🎮 혼자하기 (AI 40명 세계)</span>
-            </button>
-            <button onclick="createTogetherRoom()" class="btn-primary py-4 px-5 rounded-2xl text-sm font-black text-white shadow-xl flex items-center justify-center gap-2">
-              <span>🤝 함께하기 (방 코드 생성)</span>
-            </button>
-          </div>
-
-          <div class="flex gap-2">
-            <input id="room-code-input" type="text" maxlength="6" placeholder="친구 방 코드 6자리 입력"
-              class="flex-1 px-4 py-2.5 rounded-xl bg-slate-950/90 border border-white/15 text-sm font-mono-num uppercase text-amber-300 focus:outline-none focus:border-amber-400" />
-            <button onclick="joinTogetherRoom()" class="px-5 py-2.5 rounded-xl bg-blue-500/20 hover:bg-blue-500/30 border border-blue-400/40 text-blue-200 text-xs font-black transition">
-              코드로 합류
-            </button>
-          </div>
-        </div>
+  <main>
+    <div class="left-hud">
+      <div class="hud-card">
+        <div class="hud-card-title"><span>ACTIVITY LOG</span><span>v6.0</span></div>
+        <div class="activity-log-list" id="activity-log"></div>
       </div>
 
-      <div class="lg:col-span-5 flex flex-col gap-5">
-        <div class="glass-panel rounded-3xl p-6 space-y-4">
-          <h2 class="text-base font-black text-white">진급 · 승진 커리어 트랙 비교</h2>
-
-          <div class="rounded-2xl bg-emerald-950/40 border border-emerald-500/30 p-4 space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="text-sm font-black text-emerald-300">🪖 대한민국 육군 (정통 군·행정 트랙)</span>
-              <span class="text-[11px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 font-bold">장기 · 묵직한 진급</span>
-            </div>
-            <p class="text-xs text-slate-300 leading-relaxed">
-              <strong>이병 → 일병 → 상병 → 병장 → 하사~원사 → 소위~대령 → 준장~대장 → 국무총리 → 대통령</strong><br/>
-              총 20단계 계급. 상급자 정원(T/O)과 근무 시간이 누적되어야 진급하며, 최고 지휘관을 거쳐 국무총리·대통령에 오릅니다.
-            </p>
-          </div>
-
-          <div class="rounded-2xl bg-blue-950/40 border border-blue-500/30 p-4 space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="text-sm font-black text-blue-300">🏢 대한민국 기업 &amp; 선거 정계 트랙</span>
-              <span class="text-[11px] px-2 py-0.5 rounded bg-blue-500/20 text-blue-200 font-bold">쾌속 승진 + 선거전</span>
-            </div>
-            <p class="text-xs text-slate-300 leading-relaxed">
-              <strong>사원 → 대리 → 과장 → 차장 → 부장 → 상무·전무·부사장 → 사장 → 회장</strong> 달성 후,<br/>
-              <strong>국회의원 → 국회의장 → 서울시장 → 국무총리 → 대통령</strong>까지 <strong>실시간 선거 투표</strong>로 돌파합니다!
-            </p>
-          </div>
-
-          <div class="text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-400/25 rounded-xl px-3.5 py-2.5">
-            ⏱ 두 진로 모두 대통령 취임까지 <strong>최소 1시간 이상의 누적 플레이</strong>가 필요하며, 저장된 기록은 이어서 플레이할 수 있습니다.
-          </div>
+      <div class="hud-card">
+        <div class="hud-card-title">
+          <span>LONG-TERM MEMORY</span>
+          <span id="memory-count">0건</span>
         </div>
-
-        <div class="glass-panel rounded-3xl p-6 flex-1 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <h3 class="text-sm font-black text-white">🏛 역대 대통령 및 최고 직위 랭킹</h3>
-              <button onclick="renderHallOfFame()" class="text-[11px] text-slate-400 hover:text-white">새로고침</button>
-            </div>
-            <div class="rounded-xl border border-white/10 overflow-hidden bg-slate-950/70">
-              <table class="w-full text-left text-xs">
-                <thead class="bg-slate-900/90 text-slate-400 text-[11px]">
-                  <tr>
-                    <th class="py-2 px-3">순위</th>
-                    <th class="py-2 px-3">이름</th>
-                    <th class="py-2 px-3">직위</th>
-                    <th class="py-2 px-3 text-right">누적시간</th>
-                  </tr>
-                </thead>
-                <tbody id="hall-of-fame-body" class="divide-y divide-white/5"></tbody>
-              </table>
-            </div>
-          </div>
+        <div class="memory-list" id="memory-list">
+          <div style="color:var(--text-muted); font-size:0.72rem;">"~기억해 둬"라고 말하면 저장됩니다.</div>
         </div>
       </div>
-    </main>
+    </div>
 
-    <footer class="text-center py-3 text-[11px] text-slate-500 border-t border-white/5">
-      WASD 이동 · 마우스/패드 시점 회전 · E 상호작용 · Tab 조직도
-    </footer>
+    <div class="core-wrapper" id="core-wrapper" title="클릭하여 음성 인식 시작/중지">
+      <canvas id="visualizer-canvas" width="192" height="192"></canvas>
+      <div class="ring ring-outer"></div>
+      <div class="ring ring-mid"></div>
+      <div class="ring ring-inner"></div>
+      <div class="core-center"></div>
+    </div>
+
+    <div class="status-label" id="status-label">READY</div>
+    <div class="user-transcript" id="user-transcript"></div>
+    <div class="ai-response-box" id="ai-response">자비스 v6.0 준비 완료. 단어 뜻, 고3 수학, 시간표, 실시간 뉴스까지 바로 물어보세요!</div>
+
+    <aside class="quick-menu" aria-label="빠른 명령 및 UI 선택">
+      <div class="quick-menu-title">QUICK COMMANDS</div>
+      <button class="quick-btn" onclick="handleQuickCommand(1)">
+        <span><span class="num">1.</span> 텍스트 명령</span>
+      </button>
+      <button class="quick-btn" onclick="handleQuickCommand(2)">
+        <span><span class="num">2.</span> 오늘 급식 알려줘</span>
+      </button>
+      <button class="quick-btn" onclick="handleQuickCommand(3)">
+        <span><span class="num">3.</span> 오늘 시간표</span>
+      </button>
+      <button class="quick-btn" onclick="handleQuickCommand(4)">
+        <span><span class="num">4.</span> 노래 추천해줘</span>
+      </button>
+
+      <div class="quick-menu-title">UI & MODES</div>
+      <button class="quick-btn" onclick="openNewspaperUI()">
+        <span><span class="num">N1.</span> 신문 UI (실시간뉴스)</span>
+        <span class="mode-tag">LIVE</span>
+      </button>
+      <button class="quick-btn" onclick="openGameUI()">
+        <span><span class="num">G1.</span> 게임 UI</span>
+        <span class="mode-tag">PLAY</span>
+      </button>
+      <button class="quick-btn" id="btn-mode-meal" onclick="toggleMealMode()">
+        <span><span class="num">M1.</span> 급식모드</span>
+        <span class="mode-tag" id="tag-meal-mode">OFF</span>
+      </button>
+      <button class="quick-btn" id="btn-mode-sleep" onclick="toggleSleepMode()">
+        <span><span class="num">M2.</span> 수면모드</span>
+        <span class="mode-tag" id="tag-sleep-mode">OFF</span>
+      </button>
+    </aside>
+  </main>
+
+  <div class="control-bar">
+    <input
+      type="text"
+      id="cmd-input"
+      class="cmd-input"
+      placeholder="예: 사랑 뜻이 뭐야 / 미분 x^3 / sin(30) / 동전 던지기"
+      autocomplete="off"
+    />
+    <button class="hud-btn active" type="button" onclick="sendChatInput()">전송</button>
+    <button class="hud-btn" id="mic-btn" type="button" onclick="toggleMic()">🎤 말하기</button>
+    <button class="hud-btn" id="wake-btn" type="button" onclick="toggleWakeMode()">👂 호출어</button>
+    <button class="hud-btn" type="button" onclick="openSettings()">⚙️ 설정</button>
+    <button class="hud-btn danger" type="button" onclick="stopSpeaking()">중단</button>
+    <button class="hud-btn danger" type="button" onclick="resetSystem()">리셋</button>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- 2. 진로 선택 모달                                                     -->
-  <!-- ===================================================================== -->
-  <div id="track-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="max-w-3xl w-full glass-panel rounded-3xl p-6 sm:p-8 space-y-6 border border-amber-400/30">
-      <div class="flex items-center justify-between">
-        <div>
-          <span class="text-xs font-bold text-amber-400">CAREER SELECTION</span>
-          <h2 class="text-2xl font-black text-white mt-0.5">시작할 소속을 선택하세요</h2>
-        </div>
-        <button onclick="closeTrackModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
+  <footer>
+    <div id="footer-left">LINK: <span class="status-online">CONTEXT v6.0</span> | LIVE NEWS & HS-MATH</div>
+    <div id="mic-status">MIC: OFF | WAKE: OFF</div>
+    <div id="uptime-display">UPTIME 00:00:00</div>
+  </footer>
+
+  <!-- 온보딩 모달 -->
+  <div class="modal-backdrop hidden" id="onboarding-modal">
+    <div class="modal-card">
+      <h2>SYSTEM INITIALIZATION</h2>
+      <p>어서 오세요, 주인님. 성함을 알려주세요.<br>등록하신 호칭은 업데이트 후에도 영구 저장됩니다.</p>
+      <div class="form-group">
+        <label for="onboarding-name">성함 또는 별명</label>
+        <input type="text" id="onboarding-name" placeholder="예: 로준, 주인님" />
       </div>
-
-      <div id="existing-save-banner" class="hidden rounded-2xl bg-amber-500/15 border border-amber-400/40 p-4 flex flex-wrap items-center justify-between gap-3">
-        <div class="text-xs text-amber-200">
-          <strong id="save-banner-title">기존 진급 기록이 있습니다!</strong>
-          <p id="save-banner-desc" class="text-amber-100/80 mt-0.5"></p>
-        </div>
-        <button onclick="resumeSavedGame()" class="btn-gold px-4 py-2 rounded-xl text-xs">
-          이어서 플레이 →
-        </button>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="rounded-2xl bg-slate-950/90 border border-emerald-500/40 p-5 flex flex-col justify-between space-y-4">
-          <div class="space-y-2">
-            <div class="text-3xl">🪖</div>
-            <h3 class="text-xl font-black text-emerald-300">대한민국 육군 (ROKA)</h3>
-            <p class="text-xs text-slate-300 leading-relaxed">
-              최하위 <strong>이병</strong>으로 입대합니다. 연병장 훈련과 지휘소 근무를 통해 장교·장성(대장)까지 진급한 뒤, 국무총리를 거쳐 대통령에 오릅니다.
-            </p>
-            <ul class="text-[11px] text-slate-400 space-y-1 pt-2 border-t border-white/10">
-              <li>• 시작 계급: <span class="text-white font-bold">이병</span></li>
-              <li>• 진급 속도: 묵직함 (상급자 T/O 경쟁 비중 높음)</li>
-              <li>• 대통령 도달 목표 시간: 약 75~90분</li>
-            </ul>
-          </div>
-          <button onclick="startNewCareer('army')" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm transition">
-            이병으로 입대하기
-          </button>
-        </div>
-
-        <div class="rounded-2xl bg-slate-950/90 border border-blue-500/40 p-5 flex flex-col justify-between space-y-4">
-          <div class="space-y-2">
-            <div class="text-3xl">🏢</div>
-            <h3 class="text-xl font-black text-blue-300">대한민국 대기업 &amp; 정계</h3>
-            <p class="text-xs text-slate-300 leading-relaxed">
-              <strong>사원</strong>으로 입사해 초고속 승진으로 <strong>회장</strong>에 오른 뒤, 정계에 진출하여 <strong>국회의원·의장·시장·총리·대통령 선거</strong>에 출마합니다.
-            </p>
-            <ul class="text-[11px] text-slate-400 space-y-1 pt-2 border-t border-white/10">
-              <li>• 시작 직급: <span class="text-white font-bold">사원</span></li>
-              <li>• 승진 속도: 빠름 (회장 이후 선거 캠페인 필수)</li>
-              <li>• 대통령 도달 목표 시간: 약 60~70분</li>
-            </ul>
-          </div>
-          <button onclick="startNewCareer('corp')" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-black text-sm transition">
-            사원으로 입사하기
-          </button>
-        </div>
+      <div class="modal-actions">
+        <button class="hud-btn active" type="button" onclick="saveOnboarding()">확인 및 시스템 가동</button>
       </div>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- 3. 1인칭 3D 게임 플레이 화면 & 오버레이 HUD                           -->
-  <!-- ===================================================================== -->
-  <div id="screen-game" class="hidden fixed inset-0 w-screen h-screen overflow-hidden">
-    <div id="three-container" class="absolute inset-0 w-full h-full"></div>
-    <div id="crosshair"></div>
-
-    <!-- 상단 HUD -->
-    <div class="fixed top-3 left-3 right-3 z-30 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
-      <div class="glass-panel rounded-2xl p-3 sm:p-4 pointer-events-auto max-w-md w-full space-y-2 shadow-2xl">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span id="hud-track-badge" class="text-[11px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-black">육군</span>
-            <span id="hud-rank-title" class="text-base sm:text-lg font-black text-amber-300">이병</span>
-            <span id="hud-player-name" class="text-xs text-slate-300 font-bold">플레이어</span>
-          </div>
-          <span id="hud-room-tag" class="text-[11px] font-mono-num px-2 py-0.5 rounded bg-slate-900 text-slate-400">SOLO</span>
-        </div>
-
-        <div>
-          <div class="flex justify-between text-[11px] mb-1">
-            <span class="text-slate-300">다음 직위: <strong id="hud-next-rank" class="text-white">일병</strong></span>
-            <span id="hud-xp-text" class="font-mono-num text-amber-300">0 / 100 공적</span>
-          </div>
-          <div class="w-full h-2 rounded-full bg-slate-950 overflow-hidden border border-white/10">
-            <div id="hud-xp-bar" class="h-full bg-gradient-to-r from-blue-500 via-amber-400 to-amber-300 transition-all duration-300" style="width: 0%"></div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-3 gap-2 text-[11px] bg-slate-950/75 rounded-xl p-2 border border-white/5">
-          <div>
-            <div class="text-slate-400 text-[10px]">누적 근무시간</div>
-            <div id="hud-playtime" class="font-mono-num font-bold text-white">00분 00초</div>
-          </div>
-          <div>
-            <div class="text-slate-400 text-[10px]">상급자 정원(T/O)</div>
-            <div id="hud-to-status" class="font-mono-num font-bold text-emerald-400">여유</div>
-          </div>
-          <div>
-            <div class="text-slate-400 text-[10px]">보유 자금/예산</div>
-            <div id="hud-money" class="font-mono-num font-bold text-amber-300">150만원</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="flex flex-col items-end gap-2 pointer-events-auto">
-        <div class="glass-panel rounded-2xl px-3 py-2 flex flex-wrap items-center gap-1.5 text-xs">
-          <button onclick="toggleBgmMute()" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 font-black">
-            <span id="game-bgm-icon">🔊</span> <span id="game-bgm-text">BGM</span>
-          </button>
-          <button id="btn-lock-pointer" onclick="requestPointerLockSafe()" class="hidden sm:inline-flex px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-black">
-            🎯 마우스 시점 잠금
-          </button>
-          <button onclick="toggleOrgModal()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold">
-            📊 조직도
-          </button>
-          <button onclick="exitToLobby()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-rose-950 text-slate-300 hover:text-rose-200 font-bold">
-            로비
-          </button>
-        </div>
-
-        <button id="btn-president-tycoon" onclick="openPresidentModal()" class="hidden btn-gold px-4 py-2.5 rounded-2xl text-xs shadow-xl animate-pulse">
-          🏛 대통령 국정 타이쿤 열기
-        </button>
-      </div>
-    </div>
-
-    <!-- 패드 / 터치 기기용 이동 패드 (왼쪽 하단) -->
-    <div class="fixed bottom-24 left-3 z-30 flex flex-col gap-1.5">
-      <div class="grid grid-cols-3 gap-1 w-32 h-32 bg-slate-950/65 backdrop-blur-md p-1.5 rounded-2xl border border-white/15">
-        <div></div>
-        <button id="pad-w" class="pad-btn bg-slate-800/95 active:bg-amber-400 active:text-slate-950 rounded-xl text-white font-black text-sm flex items-center justify-center">▲</button>
-        <div></div>
-        <button id="pad-a" class="pad-btn bg-slate-800/95 active:bg-amber-400 active:text-slate-950 rounded-xl text-white font-black text-sm flex items-center justify-center">◀</button>
-        <div class="bg-slate-900/70 rounded-xl flex items-center justify-center text-[10px] text-slate-400 font-bold">이동</div>
-        <button id="pad-d" class="pad-btn bg-slate-800/95 active:bg-amber-400 active:text-slate-950 rounded-xl text-white font-black text-sm flex items-center justify-center">▶</button>
-        <div></div>
-        <button id="pad-s" class="pad-btn bg-slate-800/95 active:bg-amber-400 active:text-slate-950 rounded-xl text-white font-black text-sm flex items-center justify-center">▼</button>
-        <div></div>
-      </div>
-    </div>
-
-    <!-- 패드 / 터치 기기용 화면 회전 패드 (오른쪽 하단) -->
-    <div id="touch-look-pad"
-      class="fixed bottom-24 right-3 z-30 w-36 h-32 rounded-2xl bg-slate-950/65 backdrop-blur-md border border-amber-400/35 flex flex-col items-center justify-center text-center p-2 shadow-xl">
-      <div class="text-amber-300 text-lg leading-none mb-1">↻</div>
-      <div class="text-[11px] font-black text-white">화면 돌리기 패드</div>
-      <div class="text-[10px] text-slate-400 mt-0.5 leading-tight">여기를 손가락/펜으로<br/>좌우상하 드래그</div>
-    </div>
-
-    <!-- 중앙 하단: 구역 상호작용 바 -->
-    <div class="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 w-full max-w-xl px-3 pointer-events-auto">
-      <div class="glass-panel rounded-2xl p-3 flex flex-col sm:flex-row items-center justify-between gap-2.5 border border-amber-400/30 shadow-2xl">
-        <div>
-          <div id="zone-title" class="text-xs font-black text-amber-300">📍 대한민국 중앙 태극 광장</div>
-          <div id="zone-desc" class="text-[11px] text-slate-300 mt-0.5">이동 패드(WASD)로 건물 구역으로 걸어가세요.</div>
-        </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="btn-zone-action" onclick="triggerZoneAction()" class="btn-primary px-4 py-2.5 rounded-xl text-xs font-black text-white">
-            업무 / 훈련 (E)
-          </button>
-          <button id="btn-promote-now" onclick="attemptPromotion()" class="hidden btn-gold px-4 py-2.5 rounded-xl text-xs">
-            ⭐ 진급·선거!
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- 데스크톱 좌측 상단 아래 실시간 속보 -->
-    <div class="hidden xl:block fixed top-44 left-3 z-20 w-72 glass-panel rounded-2xl p-3 pointer-events-none">
-      <div class="text-[11px] font-black text-slate-300 mb-1.5">📡 대한민국 인사·정치 속보</div>
-      <div id="live-feed-box" class="h-24 overflow-y-auto space-y-1 text-[11px] text-slate-300 font-mono-num"></div>
-    </div>
+  <!-- 신문 UI 모달 -->
+  <div class="modal-backdrop hidden" id="newspaper-modal">
+    <div class="modal-card newspaper-card" id="newspaper-content"></div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- 4. 조직도 & AI 인구 40명 현황 모달                                   -->
-  <!-- ===================================================================== -->
-  <div id="org-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="max-w-4xl w-full glass-panel rounded-3xl p-6 space-y-4 max-h-[88vh] flex flex-col">
-      <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <div>
-          <h3 class="text-lg font-black text-white">🇰🇷 대한민국 실시간 계급·직위 분포도 (유저 + AI 시민 40명)</h3>
-          <p class="text-xs text-slate-400">상급자 T/O(정원)가 꽉 차 있으면 상급자가 퇴임하거나 경쟁에서 이겨야 진급합니다.</p>
-        </div>
-        <button onclick="toggleOrgModal()" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold text-white">닫기</button>
+  <!-- 게임 UI 모달 -->
+  <div class="modal-backdrop hidden" id="game-modal">
+    <div class="modal-card">
+      <h2>J.A.R.V.I.S. ARCADE</h2>
+      <div class="game-tabs">
+        <button class="hud-btn active" type="button" onclick="switchGameTab('quiz')">퀴즈 (105문항)</button>
+        <button class="hud-btn" type="button" onclick="switchGameTab('twenty')">스무고개 (내 정답)</button>
+        <button class="hud-btn" type="button" onclick="switchGameTab('number')">숫자 맞추기</button>
+        <button class="hud-btn" type="button" onclick="switchGameTab('reaction')">반응속도</button>
       </div>
-      <div id="org-list-container" class="overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pr-1 text-xs"></div>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- 5. 선거 유세 모달                                                     -->
-  <!-- ===================================================================== -->
-  <div id="election-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="max-w-lg w-full glass-panel rounded-3xl p-6 space-y-5 border border-blue-400/40">
-      <div>
-        <span class="text-xs font-bold text-blue-400">REPUBLIC OF KOREA ELECTION</span>
-        <h3 id="election-title" class="text-xl font-black text-white mt-1">대한민국 공직 선거 투표</h3>
-        <p id="election-desc" class="text-xs text-slate-300 mt-1">AI 유권자 40명과 접속 플레이어들의 지지율을 합산해 당락을 결정합니다.</p>
-      </div>
-
-      <div class="rounded-2xl bg-slate-950/90 border border-white/10 p-4 space-y-3">
-        <div class="flex justify-between text-xs">
-          <span class="text-slate-400">현재 예상 지지율</span>
-          <span id="election-support-pct" class="font-mono-num font-black text-amber-300">35.0%</span>
-        </div>
-        <div class="w-full h-3 rounded-full bg-slate-900 overflow-hidden">
-          <div id="election-support-bar" class="h-full bg-gradient-to-r from-blue-500 to-amber-400" style="width: 35%"></div>
-        </div>
-        <div class="flex flex-wrap gap-2 pt-2">
-          <button onclick="boostElectionSupport(8, 500)" class="flex-1 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white">
-            📺 TV 토론·유세 (+8% / 500만원)
-          </button>
-          <button onclick="boostElectionSupport(15, 1200)" class="flex-1 py-2 px-3 rounded-xl bg-blue-600/30 hover:bg-blue-600/50 border border-blue-400/40 text-xs font-bold text-blue-200">
-            🎤 전국 순회 연설 (+15% / 1,200만원)
-          </button>
-        </div>
-      </div>
-
-      <div class="flex gap-2">
-        <button onclick="closeElectionModal()" class="flex-1 py-3 rounded-xl bg-slate-900 text-xs font-bold text-slate-400">취소</button>
-        <button onclick="castElectionVote()" class="flex-1 btn-gold py-3 rounded-xl text-xs">개표 및 당선 확정 도전!</button>
+      <div class="game-board" id="game-board"></div>
+      <div class="modal-actions">
+        <button class="hud-btn" type="button" onclick="closeGameUI()">닫기</button>
       </div>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- 6. 대통령 국정 운영 & 나라 꾸미기 타이쿤 모달                         -->
-  <!-- ===================================================================== -->
-  <div id="president-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="max-w-4xl w-full glass-panel rounded-3xl p-6 sm:p-8 space-y-6 border border-amber-400/50 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-white/10 pb-4">
-        <div>
-          <span class="text-xs font-black text-amber-400">PRESIDENT TYCOON MODE · 청와대 집무실</span>
-          <h2 class="text-2xl font-black text-white mt-0.5">🇰🇷 대한민국 국정 운영 &amp; 3D 도시 건설</h2>
-          <p class="text-xs text-slate-300">건설한 랜드마크와 정책은 바깥 3D 대한민국 필드에 실시간 건축물로 세워집니다!</p>
-        </div>
-        <button onclick="closePresidentModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 text-xs font-bold text-white">집무실 나가기</button>
+  <!-- 설정 모달 -->
+  <div class="modal-backdrop hidden" id="settings-modal">
+    <div class="modal-card">
+      <h2>J.A.R.V.I.S. OS v6.0 SETTINGS</h2>
+      <div class="form-group">
+        <label for="setting-username">사용자 이름 / 별명</label>
+        <input type="text" id="setting-username" />
       </div>
-
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="rounded-2xl bg-slate-950/90 border border-white/10 p-3.5">
-          <div class="text-[11px] text-slate-400">국고 예산</div>
-          <div id="nat-budget" class="text-lg font-black font-mono-num text-amber-300 mt-0.5">50,000억</div>
-        </div>
-        <div class="rounded-2xl bg-slate-950/90 border border-white/10 p-3.5">
-          <div class="text-[11px] text-slate-400">국민 행복지수</div>
-          <div id="nat-happy" class="text-lg font-black font-mono-num text-emerald-400 mt-0.5">72%</div>
-        </div>
-        <div class="rounded-2xl bg-slate-950/90 border border-white/10 p-3.5">
-          <div class="text-[11px] text-slate-400">국방·안보력</div>
-          <div id="nat-defense" class="text-lg font-black font-mono-num text-blue-400 mt-0.5">75</div>
-        </div>
-        <div class="rounded-2xl bg-slate-950/90 border border-white/10 p-3.5">
-          <div class="text-[11px] text-slate-400">국가 경제성장률</div>
-          <div id="nat-economy" class="text-lg font-black font-mono-num text-rose-400 mt-0.5">+3.4%</div>
-        </div>
+      <div class="form-group">
+        <label for="setting-persona-preset">말투 및 성격 프리셋</label>
+        <select id="setting-persona-preset" onchange="applyPersonaPreset()">
+          <option value="jarvis">자비스 집사 모드 (정중하고 세련된 AI 비서)</option>
+          <option value="friend">친근한 친구 모드 (다정하고 유쾌한 반말 대화)</option>
+          <option value="tactical">냉철한 브리핑 모드 (핵심만 깔끔하게)</option>
+          <option value="custom">직접 입력</option>
+        </select>
       </div>
-
-      <div class="space-y-3">
-        <h3 class="text-sm font-black text-amber-300">🏗 대한민국 3D 국책 랜드마크 건설 (3D 월드에 즉시 반영)</h3>
-        <div id="tycoon-buildings-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      <div class="form-group">
+        <label for="setting-persona-prompt">성격·말투 상세 지침</label>
+        <textarea id="setting-persona-prompt" rows="2"></textarea>
       </div>
-
-      <div class="space-y-3">
-        <h3 class="text-sm font-black text-blue-300">📜 대통령 긴급 명령 및 정책 집행</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-          <button onclick="enactPolicy('tax_cut')" class="p-3.5 rounded-2xl bg-slate-950 hover:bg-slate-900 border border-white/10 text-left space-y-1">
-            <div class="font-black text-emerald-300">💰 전 국민 민생 감세</div>
-            <div class="text-slate-400">국고 -8,000억 · 행복도 +10% · 경제 +0.6%</div>
-          </button>
-          <button onclick="enactPolicy('defense_up')" class="p-3.5 rounded-2xl bg-slate-950 hover:bg-slate-900 border border-white/10 text-left space-y-1">
-            <div class="font-black text-blue-300">🛡 첨단 국방 전력 증강</div>
-            <div class="text-slate-400">국고 -10,000억 · 국방력 +15</div>
-          </button>
-          <button onclick="enactPolicy('tech_boom')" class="p-3.5 rounded-2xl bg-slate-950 hover:bg-slate-900 border border-white/10 text-left space-y-1">
-            <div class="font-black text-amber-300">🚀 K-반도체·AI 초격차 투자</div>
-            <div class="text-slate-400">국고 -12,000억 · 경제 +1.5%</div>
-          </button>
+      <div class="form-group">
+        <label for="setting-voice-type">목소리 톤 / AI 성우 선택</label>
+        <select id="setting-voice-type">
+          <option value="onyx">자비스 중저음 남성</option>
+          <option value="echo">차분한 청년 남성</option>
+          <option value="nova">부드러운 여성 비서</option>
+          <option value="shimmer">밝고 다정한 여성</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>요일별 시간표 설정</label>
+        <div class="timetable-grid">
+          <span>월요일</span><input type="text" id="tt-1" />
+          <span>화요일</span><input type="text" id="tt-2" />
+          <span>수요일</span><input type="text" id="tt-3" />
+          <span>목요일</span><input type="text" id="tt-4" />
+          <span>금요일</span><input type="text" id="tt-5" />
         </div>
       </div>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- 7. Firebase 설정 모달                                                 -->
-  <!-- ===================================================================== -->
-  <div id="firebase-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="max-w-lg w-full glass-panel rounded-3xl p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-black text-white">⚙ Firebase 실시간 서버 연동 설정</h3>
-        <button onclick="closeFirebaseModal()" class="text-slate-400 hover:text-white">✕</button>
+      <div class="form-group">
+        <label for="setting-gemini-key">선택: Gemini API Key</label>
+        <input type="password" id="setting-gemini-key" placeholder="없어도 자체 지식·백과 엔진이 즉시 대답합니다" />
       </div>
-      <p class="text-xs text-slate-300 leading-relaxed">
-        친구와 서로 다른 기기에서 실시간으로 함께 플레이하고 Google 로그인을 사용하려면 Firebase 프로젝트의
-        <span class="text-amber-300 font-mono-num">firebaseConfig</span> JSON을 입력하세요.
-      </p>
-      <textarea id="firebase-config-input" rows="6" placeholder='{"apiKey":"...","authDomain":"...","databaseURL":"https://...","projectId":"...","appId":"..."}'
-        class="w-full p-3 rounded-xl bg-slate-950 border border-white/15 text-xs font-mono-num text-amber-200 focus:outline-none focus:border-amber-400"></textarea>
-      <div class="flex justify-end gap-2">
-        <button onclick="clearFirebaseConfig()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-xs text-slate-400">초기화</button>
-        <button onclick="saveFirebaseConfig()" class="btn-gold px-4 py-2 rounded-xl text-xs">저장 및 연결</button>
+      <div class="form-group">
+        <label for="setting-openai-key">선택: OpenAI API Key (고품질 성우 음성)</label>
+        <input type="password" id="setting-openai-key" placeholder="sk-..." />
+      </div>
+      <div class="form-group">
+        <label for="setting-kma-key">선택: 기상청 API 인증키</label>
+        <input type="password" id="setting-kma-key" placeholder="미입력 시 실시간 기상 동기화 자동 사용" />
+      </div>
+      <div class="form-group">
+        <label>업데이트 안전 백업 / 복원</label>
+        <div style="display:flex; gap:6px;">
+          <button class="hud-btn" type="button" onclick="exportBackupData()">📋 백업 복사</button>
+          <button class="hud-btn" type="button" onclick="importBackupData()">📥 백업 복원</button>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="hud-btn" type="button" onclick="testVoice()">🔊 목소리 테스트</button>
+        <button class="hud-btn" type="button" onclick="closeSettings()">닫기</button>
+        <button class="hud-btn active" type="button" onclick="saveSettings()">저장</button>
       </div>
     </div>
   </div>
-
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <script>
-    /*************************************************************************
-     * 0. 웅장한 오케스트라·브라스·팀파니 BGM 엔진 (Web Audio API)
-     *************************************************************************/
-    const EpicBgmEngine = (() => {
-      let ctx = null;
-      let masterGain = null;
-      let isPlaying = false;
-      let isMuted = false;
-      let volume = 0.45;
-      let stepTimer = null;
-      let stepIndex = 0;
-      let currentMood = 'lobby';
+    const MASTER_STORAGE_KEY = 'jarvis_os_core_v1';
 
-      const CHORD_PROGRESSION = [
-        { root: 73.42, notes: [146.83, 174.61, 220.00, 293.66] },
-        { root: 58.27, notes: [116.54, 146.83, 174.61, 233.08] },
-        { root: 98.00, notes: [196.00, 233.08, 293.66, 392.00] },
-        { root: 110.00, notes: [110.00, 164.81, 220.00, 277.18] }
-      ];
+    const PERSONA_PRESETS = {
+      jarvis: '정중하고 세련된 자비스 AI 비서 말투',
+      friend: '다정하고 유쾌한 친구 반말 말투',
+      tactical: '핵심만 깔끔하게 보고하는 말투'
+    };
 
-      const HEROIC_MELODY = [
-        293.66, 0, 349.23, 440.00, 587.33, 0, 523.25, 440.00,
-        466.16, 0, 349.23, 392.00, 440.00, 0, 349.23, 293.66,
-        392.00, 0, 466.16, 587.33, 698.46, 0, 587.33, 466.16,
-        440.00, 554.37, 659.25, 880.00, 739.99, 659.25, 554.37, 440.00
-      ];
+    const CONFIRMED_TIMETABLE = {
+      1: '영어, 수학, 국어, 과학, 과학, 음악',
+      2: '국어, 국어, 영어, 사회, 사회, 수학',
+      3: '국어, 체육, 도덕, 영어, 수학',
+      4: '국어, 실과, 실과, 사회, 수학, 창체',
+      5: '수학, 미술, 미술, 사회, 사회, 창체'
+    };
 
-      function ensureContext() {
-        if (!ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          ctx = new AudioCtx();
-          masterGain = ctx.createGain();
-          masterGain.gain.value = isMuted ? 0 : volume;
-          masterGain.connect(ctx.destination);
+    const DEFAULT_DB = {
+      schemaVersion: 6,
+      userName: '',
+      personaPreset: 'jarvis',
+      personaPrompt: PERSONA_PRESETS.jarvis,
+      voiceType: 'onyx',
+      theme: 'default',
+      mealMode: false,
+      sleepMode: false,
+      geminiKey: '',
+      openaiKey: '',
+      kmaKey: '',
+      gameScore: 0,
+      memories: [],
+      timetable: { ...CONFIRMED_TIMETABLE }
+    };
+
+    function loadPersistentDB() {
+      try {
+        const raw = localStorage.getItem(MASTER_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const merged = {
+            ...DEFAULT_DB,
+            ...parsed,
+            memories: Array.isArray(parsed.memories) ? parsed.memories : []
+          };
+          // v6 이전 스키마면 요청하신 확정 시간표로 자동 동기화
+          if (!parsed.schemaVersion || parsed.schemaVersion < 6) {
+            merged.timetable = { ...CONFIRMED_TIMETABLE };
+            merged.schemaVersion = 6;
+            localStorage.setItem(MASTER_STORAGE_KEY, JSON.stringify(merged));
+          } else {
+            merged.timetable = { ...CONFIRMED_TIMETABLE, ...(parsed.timetable || {}) };
+          }
+          return merged;
         }
-        if (ctx.state === 'suspended') ctx.resume();
-      }
+      } catch (e) {}
+      return { ...DEFAULT_DB };
+    }
 
-      function playBrassNote(freq, duration, peakGain = 0.08, type = 'sawtooth') {
-        if (!ctx || !masterGain || freq <= 0 || isMuted) return;
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const osc2 = ctx.createOscillator();
-        const filter = ctx.createBiquadFilter();
-        const env = ctx.createGain();
+    function savePersistentDB(dbObj) {
+      localStorage.setItem(MASTER_STORAGE_KEY, JSON.stringify(dbObj));
+    }
 
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now);
-        osc2.type = 'triangle';
-        osc2.frequency.setValueAtTime(freq * 1.003, now);
+    let db = loadPersistentDB();
 
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(1600, now);
-        filter.frequency.exponentialRampToValueAtTime(650, now + duration);
+    let runtime = {
+      isListening: false,
+      wakeWordMode: false,
+      awaitingWakeCommand: false,
+      isSpeaking: false,
+      startTime: Date.now(),
+      currentAudio: null,
+      timerInterval: null,
+      timerEndTime: 0,
+      cachedCoords: { lat: 36.504, lon: 127.265, label: '세종특별자치시' }
+    };
 
-        env.gain.setValueAtTime(0.0001, now);
-        env.gain.linearRampToValueAtTime(peakGain, now + 0.04);
-        env.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-        osc.connect(filter);
-        osc2.connect(filter);
-        filter.connect(env);
-        env.connect(masterGain);
-
-        osc.start(now);
-        osc2.start(now);
-        osc.stop(now + duration + 0.02);
-        osc2.stop(now + duration + 0.02);
-      }
-
-      function playTimpani(freq, gainAmt = 0.24) {
-        if (!ctx || !masterGain || isMuted) return;
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const env = ctx.createGain();
-
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq * 1.35, now);
-        osc.frequency.exponentialRampToValueAtTime(freq * 0.65, now + 0.35);
-
-        env.gain.setValueAtTime(gainAmt, now);
-        env.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
-
-        osc.connect(env);
-        env.connect(masterGain);
-
-        osc.start(now);
-        osc.stop(now + 0.45);
-      }
-
-      function tickStep() {
-        if (!isPlaying || !ctx || isMuted) return;
-        const chordIdx = Math.floor(stepIndex / 8) % CHORD_PROGRESSION.length;
-        const chord = CHORD_PROGRESSION[chordIdx];
-        const beatInBar = stepIndex % 8;
-
-        if (beatInBar === 0 || beatInBar === 4) {
-          const padGain = currentMood === 'president' ? 0.065 : 0.05;
-          chord.notes.forEach(n => playBrassNote(n * 0.5, 1.45, padGain, 'triangle'));
-          playTimpani(chord.root, beatInBar === 0 ? 0.26 : 0.16);
-        }
-
-        const melNote = HEROIC_MELODY[stepIndex % HEROIC_MELODY.length];
-        if (melNote > 0) {
-          const octaveBoost = currentMood === 'president' ? 1.15 : 1.0;
-          playBrassNote(melNote, 0.36, 0.065 * octaveBoost, 'sawtooth');
-        }
-        stepIndex++;
-      }
-
-      function start(mood = null) {
-        if (mood) currentMood = mood;
-        ensureContext();
-        if (isPlaying) return;
-        isPlaying = true;
-        stepTimer = setInterval(tickStep, 300);
-        syncBgmUI();
-      }
-
-      function setMood(mood) {
-        currentMood = mood;
-        if (!isPlaying && !isMuted) start(mood);
-      }
-
-      function toggleMute() {
-        ensureContext();
-        isMuted = !isMuted;
-        if (masterGain) masterGain.gain.setTargetAtTime(isMuted ? 0 : volume, ctx.currentTime, 0.05);
-        if (!isMuted && !isPlaying) start(currentMood);
-        syncBgmUI();
-      }
-
-      function setVolume(val) {
-        volume = Math.max(0, Math.min(1, Number(val) / 100));
-        if (volume > 0 && isMuted) {
-          isMuted = false;
-          ensureContext();
-          if (!isPlaying) start(currentMood);
-        }
-        if (masterGain && ctx) masterGain.gain.setTargetAtTime(isMuted ? 0 : volume, ctx.currentTime, 0.05);
-        syncBgmUI();
-      }
-
-      function syncBgmUI() {
-        const active = !isMuted && volume > 0;
-        const icon = active ? '🔊' : '🔇';
-        const label = active ? '웅장 BGM ON' : 'BGM 음소거';
-        const lIcon = document.getElementById('bgm-icon');
-        const lLabel = document.getElementById('bgm-label');
-        const gIcon = document.getElementById('game-bgm-icon');
-        const gText = document.getElementById('game-bgm-text');
-        if (lIcon) lIcon.textContent = icon;
-        if (lLabel) lLabel.textContent = label;
-        if (gIcon) gIcon.textContent = icon;
-        if (gText) gText.textContent = active ? 'BGM ON' : 'OFF';
-      }
-
-      return { start, setMood, toggleMute, setVolume };
+    (function prefetchLocation() {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(
+        (pos) => { runtime.cachedCoords = { lat: pos.coords.latitude, lon: pos.coords.longitude, label: '현재 위치' }; },
+        () => {},
+        { timeout: 1200, maximumAge: 600000 }
+      );
     })();
 
-    function toggleBgmMute() { EpicBgmEngine.toggleMute(); }
-    function setBgmVolume(val) { EpicBgmEngine.setVolume(val); }
-
-    window.addEventListener('pointerdown', () => EpicBgmEngine.start('lobby'), { once: true });
-    window.addEventListener('keydown', () => EpicBgmEngine.start('lobby'), { once: true });
-
-    /*************************************************************************
-     * 1. 계급 및 직위 체계 정의
-     *************************************************************************/
-    const ARMY_RANKS = [
-      { name: '이병', reqXp: 100, minSec: 90, toMax: 15, salary: 80 },
-      { name: '일병', reqXp: 240, minSec: 210, toMax: 12, salary: 100 },
-      { name: '상병', reqXp: 420, minSec: 360, toMax: 10, salary: 120 },
-      { name: '병장', reqXp: 650, minSec: 540, toMax: 8, salary: 150 },
-      { name: '하사', reqXp: 950, minSec: 750, toMax: 7, salary: 250 },
-      { name: '중사', reqXp: 1300, minSec: 990, toMax: 6, salary: 320 },
-      { name: '상사', reqXp: 1700, minSec: 1260, toMax: 5, salary: 400 },
-      { name: '원사', reqXp: 2150, minSec: 1530, toMax: 4, salary: 480 },
-      { name: '소위', reqXp: 2650, minSec: 1800, toMax: 5, salary: 360 },
-      { name: '중위', reqXp: 3200, minSec: 2070, toMax: 4, salary: 420 },
-      { name: '대위', reqXp: 3850, minSec: 2340, toMax: 4, salary: 520 },
-      { name: '소령', reqXp: 4600, minSec: 2640, toMax: 3, salary: 650 },
-      { name: '중령', reqXp: 5450, minSec: 2940, toMax: 3, salary: 780 },
-      { name: '대령', reqXp: 6400, minSec: 3240, toMax: 2, salary: 920 },
-      { name: '준장', reqXp: 7500, minSec: 3540, toMax: 2, salary: 1100 },
-      { name: '소장', reqXp: 8700, minSec: 3840, toMax: 2, salary: 1300 },
-      { name: '중장', reqXp: 10000, minSec: 4140, toMax: 2, salary: 1500 },
-      { name: '대장', reqXp: 11500, minSec: 4440, toMax: 1, salary: 1800 },
-      { name: '국무총리', reqXp: 13500, minSec: 4800, toMax: 1, salary: 2500 },
-      { name: '대통령', reqXp: 999999, minSec: 4800, toMax: 1, salary: 5000 }
-    ];
-
-    const CORP_RANKS = [
-      { name: '사원', reqXp: 80, minSec: 60, toMax: 15, salary: 250, election: false },
-      { name: '대리', reqXp: 200, minSec: 180, toMax: 12, salary: 350, election: false },
-      { name: '과장', reqXp: 360, minSec: 330, toMax: 10, salary: 480, election: false },
-      { name: '차장', reqXp: 560, minSec: 510, toMax: 8, salary: 620, election: false },
-      { name: '부장', reqXp: 820, minSec: 720, toMax: 6, salary: 800, election: false },
-      { name: '상무', reqXp: 1150, minSec: 960, toMax: 5, salary: 1100, election: false },
-      { name: '전무', reqXp: 1550, minSec: 1230, toMax: 4, salary: 1500, election: false },
-      { name: '부사장', reqXp: 2050, minSec: 1530, toMax: 3, salary: 2100, election: false },
-      { name: '사장', reqXp: 2650, minSec: 1860, toMax: 2, salary: 3000, election: false },
-      { name: '회장', reqXp: 3400, minSec: 2220, toMax: 2, salary: 5000, election: false },
-      { name: '국회의원', reqXp: 4300, minSec: 2580, toMax: 4, salary: 1400, election: true },
-      { name: '국회의장', reqXp: 5400, minSec: 2940, toMax: 1, salary: 1800, election: true },
-      { name: '서울시장', reqXp: 6700, minSec: 3300, toMax: 1, salary: 2200, election: true },
-      { name: '국무총리', reqXp: 8200, minSec: 3660, toMax: 1, salary: 2600, election: true },
-      { name: '대통령', reqXp: 999999, minSec: 3660, toMax: 1, salary: 5000, election: true }
-    ];
-
-    const KOREAN_NAMES = [
-      '김민준', '이서연', '박지훈', '최하은', '정우진', '강민서', '조현우', '윤서아',
-      '장준혁', '임지민', '한승현', '오채원', '서민재', '신유진', '권태윤', '황수빈',
-      '안지호', '송다은', '전현준', '홍서윤', '유성민', '고예린', '문재현', '양소율',
-      '배도현', '백지우', '허준서', '남궁민', '노하윤', '심재원', '하서진', '곽민규',
-      '성예준', '차유나', '주현성', '우지안', '구본혁', '민서현', '류시우', '진아린'
-    ];
-
-    const TYCOON_BUILDINGS = [
-      { id: 'namsan_tower', name: 'N서울타워 & 전망대', cost: 8000, happy: 8, econ: 0.4, def: 0, pos: [-34, 0, -34], color: 0xf59e0b },
-      { id: 'k_defense_hq', name: '합동첨단국방사령부', cost: 12000, happy: 2, econ: 0.2, def: 18, pos: [34, 0, -34], color: 0x10b981 },
-      { id: 'semicon_cluster', name: '용인·평택 반도체 클러스터', cost: 15000, happy: 5, econ: 1.2, def: 4, pos: [-34, 0, 32], color: 0x3b82f6 },
-      { id: 'ktx_hub', name: '초고속 GTX·KTX 허브', cost: 10000, happy: 10, econ: 0.7, def: 3, pos: [34, 0, 32], color: 0xa855f7 },
-      { id: 'space_center', name: '나로우주센터 발사대', cost: 18000, happy: 9, econ: 0.9, def: 12, pos: [0, 0, -48], color: 0xef4444 },
-      { id: 'han_river_park', name: '한강 수변 문화도시', cost: 7000, happy: 14, econ: 0.3, def: 0, pos: [0, 0, 44], color: 0x06b6d4 }
-    ];
-
-    /*************************************************************************
-     * 2. Firebase & 실시간 동기화 설정
-     *************************************************************************/
-    let firebaseDb = null;
-    let firebaseAuth = null;
-    let isFirebaseLive = false;
-    const syncChannel = new BroadcastChannel('k_promotion_3d_sync');
-
-    function initFirebase() {
-      const raw = localStorage.getItem('kp3d_firebase_cfg');
-      const badge = document.getElementById('sync-badge');
-      if (!raw) return;
-      try {
-        const cfg = JSON.parse(raw);
-        if (!firebase.apps.length) firebase.initializeApp(cfg);
-        firebaseDb = firebase.database();
-        firebaseAuth = firebase.auth();
-        isFirebaseLive = true;
-        badge.textContent = '● Firebase 라이브 서버 연결됨';
-        badge.className = 'text-[11px] px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 font-bold';
-      } catch (e) {
-        console.warn('Firebase 설정 오류:', e);
-      }
-    }
-
-    function openFirebaseModal() {
-      document.getElementById('firebase-config-input').value = localStorage.getItem('kp3d_firebase_cfg') || '';
-      document.getElementById('firebase-modal').classList.remove('hidden');
-    }
-    function closeFirebaseModal() { document.getElementById('firebase-modal').classList.add('hidden'); }
-    function saveFirebaseConfig() {
-      const val = document.getElementById('firebase-config-input').value.trim();
-      try {
-        JSON.parse(val);
-        localStorage.setItem('kp3d_firebase_cfg', val);
-        initFirebase();
-        closeFirebaseModal();
-        renderHallOfFame();
-        alert('Firebase 연동이 완료되었습니다!');
-      } catch {
-        alert('올바른 JSON 형식의 Firebase Config를 입력해주세요.');
-      }
-    }
-    function clearFirebaseConfig() {
-      localStorage.removeItem('kp3d_firebase_cfg');
-      location.reload();
-    }
-
-    /*************************************************************************
-     * 3. 플레이어 프로필, 저장 데이터, 랭킹 및 함께하기 방 관리
-     *************************************************************************/
-    let userProfile = {
-      uid: localStorage.getItem('kp3d_uid') || ('kr_' + Math.random().toString(36).slice(2, 10)),
-      name: localStorage.getItem('kp3d_name') || ('시민_' + Math.floor(100 + Math.random() * 900))
-    };
-    localStorage.setItem('kp3d_uid', userProfile.uid);
-
-    let activeRoomCode = null;
-    let gameLoopTimer = null;
-
-    let state = {
-      track: 'army',
-      rankIdx: 0,
-      xp: 0,
-      playSeconds: 0,
-      money: 150,
-      electionSupport: 35,
-      aiCitizens: [],
-      remotePlayers: {},
-      nation: { budget: 50000, happy: 72, defense: 75, economy: 3.4, builtIds: [] }
+    const ONBIT_MEAL_DB = {
+      '12-14': { kcal: '691.2 Kcal', menu: ['카로틴강화밥', '숙주나물무침', '구이김', '치즈불닭(추가소스자율배식)', '배추김치(자율)', '현미가지부각', '누룽지'] },
+      '12-15': { kcal: '563.4 Kcal', menu: ['현미찹쌀밥', '시금치된장국', '동파육', '청경채생채', '느타리애호박볶음', '보쌈김치(자율)', '토망고(스테비아방울토마토)'] },
+      '12-16': { kcal: '778.5 Kcal', menu: ['계란볶음밥', '찹쌀밥/김(선택식)', '순한마라탕', '오이지무침', '꿔바로우&유자소스', '배추김치(자율)', '레드향'] },
+      '12-17': { kcal: '503.6 Kcal', menu: ['차수수밥', '닭곰탕', '곤약어묵조림', '참나물고추장무침', '동태전', '배추김치(자율)', '딸기'] },
+      '12-18': { kcal: '589.3 Kcal', menu: ['밤밥', '콩나물국', '달래김무침', '제육고추장불고기', '감자채볶음', '배추김치(자율)', '샤인머스킷'] },
+      '12-21': { kcal: '595.4 Kcal', menu: ['수수보리밥', '돼지등뼈감자탕', '소고기모듬장조림', '도토리묵무침', '김치전', '깍두기(자율)', '바나나'] },
+      '12-22': { kcal: '640.6 Kcal', menu: ['옥수수쌀밥', '한입동지단팥죽', '돼지고기김치찌개', '톳두부무침', '닭카레볶음', '동치미', '딸기'] },
+      '12-23': { kcal: '634.1 Kcal', menu: ['가바쌀밥', '얼큰어묵국', '상추샐러드', '미역줄기볶음', '돼지고기맥적구이', '배추김치(자율)', '오렌지'] },
+      '12-24': { kcal: '736.1 Kcal', menu: ['찹쌀밥/김', '볼로네즈스파게티', '우리밀눈꽃트리케익', '갈릭크림시카고피자', '케이준치킨샐러드', '모듬야채피클', '레몬에이드'] },
+      '12-28': { kcal: '681.2 Kcal', menu: ['흑미기장밥', '부대찌개', '알감자조림', '시금치무침', '자반고등어구이', '깍두기(자율)', '배'] },
+      '12-29': { kcal: '607.8 Kcal', menu: ['율무밥', '근대된장국', '훈제오리&허니머스타드소스', '무쌈(자율)', '부추양배추무침', '배추김치(자율)', '체리'] },
+      '12-30': { kcal: '758.9 Kcal', menu: ['카레김치볶음밥', '찹쌀밥/김', '팽이버섯미소된장국', '탕평채무침', '회오리감자', '로제떡볶이', '백김치(자율)'] },
+      '12-31': { kcal: '611.1 Kcal', menu: ['귀리밥', '세발나물무침', '고구마줄기들깨볶음', '돼지순대국(다진양념, 부추 자율배식)', '데리야끼닭구이', '깍두기(자율)', '골드파인애플'] }
     };
 
-    function updateLobbyUserUI() {
-      document.getElementById('lobby-user-badge').textContent = userProfile.name;
-      document.getElementById('nickname-input').value = userProfile.name;
+    const SONG_DB = {
+      upbeat: ["아이유 - '라일락'", "세븐틴 - '손오공'", "뉴진스 - 'Hype Boy'", "에스파 - 'Supernova'", "데이식스 - '한 페이지가 될 수 있게'"],
+      calm: ["윤하 - '사건의 지평선'", "잔나비 - '주저하는 연인들을 위해'", "멜로망스 - '선물'", "악뮤 - '어떻게 이별까지 사랑하겠어, 널 사랑하는 거지'", "10CM - '폰서트'"],
+      focus: ["로파이 감성 연주곡 'Midnight Study'", "지브리 피아노 모음곡 'Always With Me'", "이루마 - 'River Flows in You'", "차분한 시티팝 플레이리스트"]
+    };
+
+    function pickSongs(queryText) {
+      let pool = [...SONG_DB.upbeat, ...SONG_DB.calm, ...SONG_DB.focus];
+      if (queryText.includes('신나') || queryText.includes('기분') || queryText.includes('운동')) pool = SONG_DB.upbeat;
+      else if (queryText.includes('잔잔') || queryText.includes('밤') || queryText.includes('감성') || queryText.includes('슬프')) pool = SONG_DB.calm;
+      else if (queryText.includes('공부') || queryText.includes('집중')) pool = SONG_DB.focus;
+      const picks = [...pool].sort(() => Math.random() - 0.5).slice(0, 3);
+      return `${picks.join(', ')} 추천합니다.`;
     }
 
-    function saveNickname() {
-      const v = document.getElementById('nickname-input').value.trim();
-      if (!v) return alert('이름을 입력해주세요.');
-      userProfile.name = v;
-      localStorage.setItem('kp3d_name', v);
-      updateLobbyUserUI();
-    }
+    /* =========================================================
+       2. 통합 사전 (국어·영어·한국사·과학·상식) + 위키백과 실시간 조회
+    ========================================================= */
+    const KNOWLEDGE_DICT = {
+      '사랑': { en: 'love', def: '어떤 사람이나 존재를 몹시 아끼고 귀중히 여기는 마음이나 감정입니다.' },
+      '행복': { en: 'happiness', def: '생활에서 충분한 만족과 기쁨을 느끼어 흐뭇한 상태입니다.' },
+      '우정': { en: 'friendship', def: '친구 사이의 정이나 깊은 신뢰 관계입니다.' },
+      '희망': { en: 'hope', def: '앞일에 대하여 어떤 기대를 가지고 바라는 마음입니다.' },
+      '용기': { en: 'courage / brave', def: '씩씩하고 겁이 없는 기운이나 옳은 일을 밀고 나가는 힘입니다.' },
+      '자유': { en: 'freedom', def: '남에게 구속받지 않고 자기 마음대로 행동하거나 선택할 수 있는 상태입니다.' },
+      '정의': { en: 'justice', def: '진리에 맞는 올바른 도리, 또는 사회를 구성하는 공정한 원칙입니다.' },
+      '평화': { en: 'peace', def: '전쟁이나 갈등 없이 평온하고 화목한 상태입니다.' },
+      '지식': { en: 'knowledge', def: '배움이나 실천을 통해 알게 된 명확한 인식이나 정보입니다.' },
+      '미래': { en: 'future', def: '앞으로 올 시간이나 장래입니다.' },
+      '꿈': { en: 'dream', def: '잠자는 동안 꾸는 환상, 또는 앞으로 실현하고 싶은 희망이나 이상입니다.' },
+      '시간': { en: 'time', def: '과거에서 현재를 거쳐 미래로 이어지는 흐름이나 시각의 간격입니다.' },
+      '고조선': { en: 'Gojoseon', def: '단군왕검이 건국한 우리나라 최초의 국가로 홍익인간 이념과 8조법이 전해집니다.' },
+      '광개토대왕': { en: 'King Gwanggaeto', def: '고구려 19대 왕으로 만주와 한반도 북부 일대로 영토를 크게 넓히고 연호 영락을 사용했습니다.' },
+      '훈민정음': { en: 'Hunminjeongeum', def: '1443년 세종대왕이 창제하고 1446년 반포한 백성을 가르치는 바른 소리 문자입니다.' },
+      '세종대왕': { en: 'King Sejong', def: '조선 4대 왕으로 훈민정음 창제, 측우기·앙부일구 발명, 4군 6진 개척을 이끌었습니다.' },
+      '이순신': { en: 'Admiral Yi Sun-sin', def: '임진왜란 때 옥포·한산도·명량·노량 해전에서 승리한 조선 수군의 명장입니다.' },
+      '거북선': { en: 'Turtle Ship', def: '임진왜란 때 이순신 장군 등이 운용한 조선 수군의 돌격용 철갑선입니다.' },
+      '임진왜란': { en: 'Imjin War', def: '1592년 일본의 침략으로 시작되어 1598년까지 이어진 7년 전쟁입니다.' },
+      '정약용': { en: 'Jeong Yak-yong', def: '조선 후기 실학자로 목민심서·경세유표를 저술하고 수원 화성 축조에 거중기를 설계했습니다.' },
+      '동학농민운동': { en: 'Donghak Peasant Revolution', def: '1894년 전봉준 등을 중심으로 반봉건·반외세를 내세우며 일어난 농민 항쟁입니다.' },
+      '3·1운동': { en: 'March 1st Movement', def: '1919년 3월 1일 일제의 식민 통치에 맞서 전 민족이 독립을 외친 만세 운동입니다.' },
+      '미분': { en: 'differentiation', def: '함수의 순간변화율(접선의 기울기)을 구하는 고등학교 수학의 핵심 연산입니다.' },
+      '적분': { en: 'integration', def: '미분의 역연산으로, 곡선 아래의 넓이나 누적량을 구하는 수학 연산입니다.' },
+      '광합성': { en: 'photosynthesis', def: '식물이 빛에너지를 이용해 이산화탄소와 물로 양분(포도당)과 산소를 만드는 과정입니다.' },
+      '중력': { en: 'gravity', def: '질량을 가진 물체가 서로 끌어당기는 힘입니다.' }
+    };
 
-    async function loginWithGoogle() {
-      if (!isFirebaseLive || !firebaseAuth) {
-        alert('Google 로그인을 사용하려면 우측 상단 [⚙ Firebase 설정]에서 Firebase Config를 먼저 입력해주세요.');
-        return;
-      }
+    const ENGLISH_TO_KO = {
+      'love': '사랑, 사랑하다',
+      'brave': '용감한, 대담한',
+      'curious': '호기심이 많은, 궁금해하는',
+      'adventure': '모험',
+      'victory': '승리',
+      'protect': '보호하다, 지키다',
+      'discover': '발견하다',
+      'challenge': '도전, 과제',
+      'honor': '명예, 영광',
+      'justice': '정의, 공정함',
+      'knowledge': '지식',
+      'friendship': '우정',
+      'future': '미래',
+      'strategy': '전략',
+      'silent': '조용한, 침묵의',
+      'energy': '에너지, 활력',
+      'dream': '꿈, 꿈꾸다',
+      'hope': '희망',
+      'freedom': '자유',
+      'peace': '평화',
+      'science': '과학',
+      'history': '역사',
+      'mathematics': '수학'
+    };
+
+    async function fetchWikipediaSummary(topic) {
       try {
-        const provider = new firebase.auth.GoogleAuthProvider();
-        const res = await firebaseAuth.signInWithPopup(provider);
-        if (res.user) {
-          userProfile.uid = res.user.uid;
-          userProfile.name = res.user.displayName || '대한민국시민';
-          localStorage.setItem('kp3d_uid', userProfile.uid);
-          localStorage.setItem('kp3d_name', userProfile.name);
-          updateLobbyUserUI();
-          document.getElementById('auth-status-text').textContent = `Google 연동됨 (${res.user.email})`;
+        const cleanTopic = topic.replace(/[?？!！]/g, '').trim();
+        if (!cleanTopic || cleanTopic.length > 30) return null;
+        const url = `https://ko.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(cleanTopic)}`;
+        const res = await fetch(url);
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (data.extract) {
+          const firstTwo = data.extract.split('. ').slice(0, 2).join('. ');
+          return firstTwo.endsWith('.') ? firstTwo : `${firstTwo}.`;
         }
-      } catch (e) {
-        alert('Google 로그인 실패: ' + e.message);
-      }
+      } catch (e) {}
+      return null;
     }
 
-    function openTrackModal(mode) {
-      EpicBgmEngine.start('lobby');
-      if (mode === 'solo') activeRoomCode = null;
-      const savedRaw = localStorage.getItem('kp3d_save_' + userProfile.uid);
-      const banner = document.getElementById('existing-save-banner');
-      if (savedRaw) {
-        const s = JSON.parse(savedRaw);
-        const ranks = s.track === 'army' ? ARMY_RANKS : CORP_RANKS;
-        const rName = ranks[s.rankIdx]?.name || '이병';
-        banner.classList.remove('hidden');
-        document.getElementById('save-banner-title').textContent = `저장된 기록 발견: [${s.track === 'army' ? '육군' : '기업·정계'}] ${rName}`;
-        document.getElementById('save-banner-desc').textContent = `누적 근무시간 ${formatTime(s.playSeconds)} · 보유 자금 ${s.money.toLocaleString()}만원`;
+    /* =========================================================
+       3. 초등~고3 수학 연산 & 미분/적분/삼각함수/로그 해석기
+    ========================================================= */
+    function solveAdvancedMath(rawText) {
+      const text = rawText.trim();
+
+      // 1) 다항식 미분: "미분 x^3", "x^4 미분해줘", "3x^2 미분"
+      const diffMatch = text.match(/(?:미분\s*)?([+-]?\d*)\s*x\s*\^\s*(\d+)(?:\s*미분)?/i);
+      if (text.includes('미분') && diffMatch) {
+        const coeff = diffMatch[1] === '' || diffMatch[1] === '+' ? 1 : diffMatch[1] === '-' ? -1 : Number(diffMatch[1]);
+        const power = Number(diffMatch[2]);
+        const newCoeff = coeff * power;
+        const newPower = power - 1;
+        const ansStr = newPower === 0 ? `${newCoeff}` : newPower === 1 ? `${newCoeff}x` : `${newCoeff}x^${newPower}`;
+        return `${coeff === 1 ? '' : coeff}x^${power}를 미분하면 ${ansStr}입니다.`;
+      }
+
+      // 2) 다항식 부정적분: "적분 x^2", "3x^2 적분"
+      const intMatch = text.match(/(?:적분\s*)?([+-]?\d*)\s*x\s*\^\s*(\d+)(?:\s*적분)?/i);
+      if (text.includes('적분') && intMatch) {
+        const coeff = intMatch[1] === '' || intMatch[1] === '+' ? 1 : intMatch[1] === '-' ? -1 : Number(intMatch[1]);
+        const power = Number(intMatch[2]);
+        const newPower = power + 1;
+        const frac = coeff % newPower === 0 ? `${coeff / newPower}` : `(${coeff}/${newPower})`;
+        return `${coeff === 1 ? '' : coeff}x^${power}를 적분하면 ${frac}x^${newPower} + C입니다.`;
+      }
+
+      // 3) 고등학교 수학 함수 및 일반 수식 (sin, cos, tan, log, ln, sqrt, ^, pi, e)
+      let expr = text
+        .replace(/계산해\s*(줘|봐)?|얼마야\??|값은\??|풀어줘/g, '')
+        .replace(/×|x/gi, '*')
+        .replace(/÷/g, '/')
+        .replace(/루트\s*\(?(\d+(\.\d+)?)\)?/g, 'Math.sqrt($1)')
+        .replace(/sqrt\s*\(([^)]+)\)/gi, 'Math.sqrt($1)')
+        .replace(/sin\s*\(([^)]+)\)/gi, 'Math.sin(($1) * Math.PI / 180)')
+        .replace(/cos\s*\(([^)]+)\)/gi, 'Math.cos(($1) * Math.PI / 180)')
+        .replace(/tan\s*\(([^)]+)\)/gi, 'Math.tan(($1) * Math.PI / 180)')
+        .replace(/log\s*\(([^)]+)\)/gi, 'Math.log10($1)')
+        .replace(/ln\s*\(([^)]+)\)/gi, 'Math.log($1)')
+        .replace(/\^/g, '**')
+        .replace(/\bpi\b/gi, 'Math.PI')
+        .replace(/\be\b/g, 'Math.E')
+        .trim();
+
+      const hasMathToken = /[+\-*/^]|Math\./.test(expr);
+      const safePattern = /^[0-9+\-*/().\sMathsqrtincotalogPIE]+$/;
+      if (hasMathToken && safePattern.test(expr)) {
+        try {
+          const val = Function(`"use strict"; return (${expr});`)();
+          if (typeof val === 'number' && Number.isFinite(val)) {
+            const rounded = Math.round(val * 1000000) / 1000000;
+            return `계산 결과는 ${rounded}입니다.`;
+          }
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    /* =========================================================
+       4. 문맥 파악 & 전방위 지식 응답 엔진
+    ========================================================= */
+    function extractCoreTopic(rawText) {
+      // "사랑에 뜻이 뭐야?", "사랑의 뜻은?", "사랑이란 뭐야?", "사랑 찾아줘", "사랑 알려줘" 등에서 핵심 단어만 정밀 추출
+      return rawText
+        .replace(/[?？!！.]/g, '')
+        .replace(/(?:의|에|은|는|이|가)?\s*(?:뜻|의미|정의)\s*(?:이|가|은|는)?\s*(?:뭐야|뭔가요|무엇인가요|알려줘|찾아줘|설명해줘)?$/g, '')
+        .replace(/(?:이란|란|이\s*뭐야|가\s*뭐야|은\s*뭐야|는\s*뭐야|찾아줘|알려줘|설명해줘|검색해줘)$/g, '')
+        .trim();
+    }
+
+    async function smartContextualAI(rawText) {
+      const text = rawText.trim();
+      const lower = text.toLowerCase();
+
+      // 1) 초~고3 수학
+      const mathAns = solveAdvancedMath(text);
+      if (mathAns) return mathAns;
+
+      // 2) 웃음 / 감탄사
+      if (/^(히히|헤헤|하하|호호|ㅋ+|ㅎ+|와+|오+|우와|대박|헐|굿|좋아|응|네|예)+[!~?]*$/i.test(text)) {
+        if (/히히|헤헤|하하|호호|ㅋ+|ㅎ+/.test(text)) return `${text}! 기분 좋은 일 있으신가요?`;
+        return `네, ${text}!`;
+      }
+
+      // 3) 재미 기능 명령 (동전, 주사위, 운세, 아재개그)
+      if (text.includes('동전')) {
+        return `동전을 던졌습니다! 결과는 [${Math.random() < 0.5 ? '앞면' : '뒷면'}]입니다.`;
+      }
+      if (text.includes('주사위')) {
+        return `주사위를 굴렸습니다! 나온 숫자는 [${Math.floor(Math.random() * 6) + 1}]입니다.`;
+      }
+      if (text.includes('운세')) {
+        const fortunes = [
+          '오늘은 집중력이 최고조에 달하는 날입니다! 퀴즈나 공부 모두 술술 풀릴 거예요.',
+          '예상치 못한 기분 좋은 소식이 찾아오는 하루입니다.',
+          '차분하게 한 걸음씩 나아가면 큰 성취를 얻는 날입니다.'
+        ];
+        return `오늘의 운세: ${fortunes[new Date().getDate() % fortunes.length]}`;
+      }
+      if (text.includes('아재개그') || text.includes('개그') || text.includes('농담')) {
+        const jokes = [
+          '왕이 넘어지면 뭘까요? 정답은 킹콩입니다!',
+          '세상에서 가장 지루한 중학교는? 로딩중입니다!',
+          '바나나가 웃으면 뭘까요? 바나나킥입니다!'
+        ];
+        return jokes[Math.floor(Math.random() * jokes.length)];
+      }
+
+      // 4) 핵심 주제어 추출 후 사전 및 백과사전 문맥 파악
+      const topic = extractCoreTopic(text);
+      const topicLower = topic.toLowerCase();
+
+      if (ENGLISH_TO_KO[topicLower]) {
+        return `${topicLower}는 영어로 "${ENGLISH_TO_KO[topicLower]}"이라는 뜻입니다.`;
+      }
+
+      if (KNOWLEDGE_DICT[topic]) {
+        const entry = KNOWLEDGE_DICT[topic];
+        return `${topic}은(는) 영어로 ${entry.en}이며, ${entry.def}`;
+      }
+
+      // 문장 안에 사전 키워드가 포함된 경우
+      for (const [k, entry] of Object.entries(KNOWLEDGE_DICT)) {
+        if (topic === k || text.startsWith(`${k} `) || text.startsWith(`${k}에`) || text.startsWith(`${k}의`) || text.startsWith(`${k}이`) || text.startsWith(`${k}은`) || text.startsWith(`${k}는`)) {
+          return `${k}은(는) 영어로 ${entry.en}이며, ${entry.def}`;
+        }
+      }
+
+      // 5) 일상 대화
+      if (text === '사랑해' || text.includes('사랑해') || text.includes('좋아해')) {
+        return `저도 ${db.userName} 님을 진심으로 좋아해요!`;
+      }
+      if (text.includes('심심') || text.includes('놀아')) {
+        return `게임 UI에서 반응속도 테스트나 105문제 퀴즈, 동전 던지기 한 판 하실까요?`;
+      }
+      if (text.includes('배고파')) {
+        return `맛있는 치즈불닭이나 떡볶이 어떠신가요? 오늘 급식도 바로 확인해 드릴 수 있어요.`;
+      }
+      if (text.includes('힘들') || text.includes('피곤') || text.includes('졸려')) {
+        return `오늘도 수고 많으셨어요, ${db.userName} 님. 잠시 쉬어가세요.`;
+      }
+      if (text.includes('안녕') || text.includes('하이') || text.includes('반가워')) {
+        return `안녕하세요, ${db.userName} 님!`;
+      }
+      if (text.includes('누구')) {
+        return `저는 ${db.userName} 님의 지능형 AI 비서 자비스입니다.`;
+      }
+      if (text.includes('몇 시') || text.includes('시간')) {
+        const now = new Date();
+        return `지금 ${now.getHours()}시 ${now.getMinutes()}분이에요.`;
+      }
+      if (text.includes('며칠') || text.includes('날짜')) {
+        const now = new Date();
+        const days = ['일', '월', '화', '수', '목', '금', '토'];
+        return `오늘은 ${now.getMonth() + 1}월 ${now.getDate()}일 ${days[now.getDay()]}요일입니다.`;
+      }
+      if (text.includes('고마워') || text.includes('땡큐')) {
+        return `언제든 말씀하세요!`;
+      }
+
+      // 6) 사전에 없는 모든 개념/단어 -> 위키백과 한국어 요약 API 실시간 조회
+      if (topic.length >= 1) {
+        const wikiSummary = await fetchWikipediaSummary(topic);
+        if (wikiSummary) {
+          return `${topic}: ${wikiSummary}`;
+        }
+      }
+
+      return `"${text}"에 대해 이해했습니다, ${db.userName} 님. 더 구체적인 질문이나 단어를 말씀해 주시면 바로 설명해 드릴게요.`;
+    }
+
+    /* =========================================================
+       5. 신문 UI (대한민국 실시간 뉴스 + 급식 + 시간표 + 메모)
+    ========================================================= */
+    async function fetchKoreaLiveNews() {
+      try {
+        const rssUrl = 'https://news.google.com/rss?hl=ko&gl=KR&ceid=KR:ko';
+        const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
+        const res = await fetch(apiUrl);
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (data.status === 'ok' && Array.isArray(data.items) && data.items.length > 0) {
+          return data.items.slice(0, 6);
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    async function openNewspaperUI() {
+      const now = new Date();
+      const days = ['일', '월', '화', '수', '목', '금', '토'];
+      const dateStr = `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${days[now.getDay()]})`;
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const meal = ONBIT_MEAL_DB[`${mm}-${dd}`];
+      const mealHtml = meal ? `<strong>[${meal.kcal}]</strong><br>${meal.menu.join(', ')}` : '등록된 급식 정보 없음';
+      const ttHtml = db.timetable[now.getDay()] || '주말 휴식일';
+      const memHtml = db.memories.length > 0 ? db.memories.map(m => `• ${m.text}`).join('<br>') : '저장된 메모 없음';
+
+      document.getElementById('newspaper-content').innerHTML = `
+        <div class="paper-masthead">
+          <div class="paper-title">THE J.A.R.V.I.S. DAILY</div>
+          <div class="paper-meta"><span>대한민국 실시간 뉴스 · 온빛초 특보</span><span>${dateStr}</span><span>${db.userName || '주인'} 님</span></div>
+        </div>
+        <div class="paper-headline">대한민국 실시간 주요 뉴스 & 데일리 브리핑</div>
+        <div class="paper-grid">
+          <div class="paper-box" style="grid-column: span 2;">
+            <h4>📰 대한민국 실시간 뉴스 헤드라인</h4>
+            <div id="live-news-box">실시간 뉴스를 불러오는 중입니다...</div>
+          </div>
+          <div class="paper-box"><h4>🍽 오늘의 급식</h4><div>${mealHtml}</div></div>
+          <div class="paper-box"><h4>📚 오늘의 시간표</h4><div>${ttHtml}</div></div>
+          <div class="paper-box"><h4>🧠 장기 기억 메모</h4><div>${memHtml}</div></div>
+          <div class="paper-box"><h4>🏆 게임 누적 점수</h4><div>${db.gameScore} PTS</div></div>
+        </div>
+        <div class="modal-actions"><button class="hud-btn" type="button" onclick="closeNewspaperUI()">닫기</button></div>
+      `;
+      document.getElementById('newspaper-modal').classList.remove('hidden');
+      addLog('신문 UI 열람', 'info');
+
+      const newsItems = await fetchKoreaLiveNews();
+      const newsBox = document.getElementById('live-news-box');
+      if (!newsBox) return;
+      if (newsItems) {
+        newsBox.innerHTML = `<ul class="news-list">${newsItems.map(item =>
+          `<li>• <a href="${item.link}" target="_blank" rel="noopener noreferrer">${item.title}</a></li>`
+        ).join('')}</ul>`;
       } else {
-        banner.classList.add('hidden');
+        newsBox.textContent = '네트워크 상태에 따라 실시간 헤드라인을 불러오지 못했습니다. 잠시 후 다시 열어주세요.';
       }
-      document.getElementById('track-modal').classList.remove('hidden');
-    }
-    function closeTrackModal() { document.getElementById('track-modal').classList.add('hidden'); }
-
-    function createTogetherRoom() {
-      EpicBgmEngine.start('lobby');
-      const code = Math.random().toString(36).substring(2, 8).toUpperCase();
-      activeRoomCode = code;
-      alert(`함께하기 방 코드 [${code}]가 생성되었습니다!\n친구에게 이 코드를 알려주고 진로를 선택해 입장하세요.`);
-      openTrackModal('multi');
     }
 
-    function joinTogetherRoom() {
-      EpicBgmEngine.start('lobby');
-      const code = document.getElementById('room-code-input').value.trim().toUpperCase();
-      if (code.length < 4) return alert('6자리 방 코드를 입력해주세요.');
-      activeRoomCode = code;
-      openTrackModal('multi');
-    }
+    function closeNewspaperUI() { document.getElementById('newspaper-modal').classList.add('hidden'); }
 
-    function generateAICitizens() {
-      const list = [];
-      for (let i = 0; i < 40; i++) {
-        const isArmy = i < 20;
-        const maxInitIdx = isArmy ? 14 : 11;
-        const rIdx = Math.floor(Math.pow(Math.random(), 1.6) * maxInitIdx);
+    /* =========================================================
+       6. 게임 UI (105문항 퀴즈 + 내 정답 스무고개 + 숫자 맞추기 + 반응속도)
+    ========================================================= */
+    const BASE_QUIZ_BANK = [
+      { q: "한국사: 고조선을 건국한 인물은 누구일까요?", opts: ['단군왕검', '주몽', '박혁거세'], ans: 0 },
+      { q: "한국사: 훈민정음을 창제한 조선의 왕은?", opts: ['태조', '세종대왕', '정조'], ans: 1 },
+      { q: "한국사: 거북선을 운용하며 임진왜란 해전을 이끈 장군은?", opts: ['강감찬', '이순신', '김유신'], ans: 1 },
+      { q: "한국사: 발해를 건국한 장군은 누구일까요?", opts: ['대조영', '궁예', '견훤'], ans: 0 },
+      { q: "한국사: 수원 화성 축조에 거중기를 활용한 실학자는?", opts: ['정약용', '김정희', '박지원'], ans: 0 },
+      { q: "고3 수학: f(x) = x³ 을 미분한 도함수 f'(x)는?", opts: ['3x²', 'x²', '3x'], ans: 0 },
+      { q: "고3 수학: sin(30°)의 값은 무엇일까요?", opts: ['1/2', '√3/2', '1'], ans: 0 },
+      { q: "고3 수학: log₁₀(1000)의 값은 무엇일까요?", opts: ['2', '3', '10'], ans: 1 },
+      { q: "영어: 'Love'의 명사 뜻은 무엇일까요?", opts: ['사랑', '슬픔', '분노'], ans: 0 },
+      { q: "영어: 'Brave'의 뜻은 무엇일까요?", opts: ['용감한', '조용한', '느린'], ans: 0 },
+      { q: "영어: 'Curious'의 뜻은 무엇일까요?", opts: ['화가 난', '궁금해하는', '배고픈'], ans: 1 },
+      { q: "영어: 'Victory'의 뜻은 무엇일까요?", opts: ['실패', '승리', '여행'], ans: 1 },
+      { q: "과학: 물이 끓는 표준 기압에서의 온도는?", opts: ['100°C', '80°C', '120°C'], ans: 0 },
+      { q: "과학: 지구에서 가장 큰 행성은 무엇일까요?", opts: ['화성', '목성', '금성'], ans: 1 },
+      { q: "상식: 대한민국의 국화는 무엇일까요?", opts: ['장미', '무궁화', '개나리'], ans: 1 }
+    ];
+
+    const FULL_QUIZ_BANK = (() => {
+      const list = [...BASE_QUIZ_BANK];
+      let idx = 1;
+      while (list.length < 105) {
+        const a = (idx % 19) + 2;
+        const b = (idx % 9) + 2;
+        const ansVal = a * b;
         list.push({
-          id: 'ai_' + i,
-          name: KOREAN_NAMES[i % KOREAN_NAMES.length],
-          track: isArmy ? 'army' : 'corp',
-          rankIdx: rIdx,
-          x: (Math.random() - 0.5) * 64,
-          z: (Math.random() - 0.5) * 64,
-          dir: Math.random() * Math.PI * 2,
-          walkPhase: Math.random() * Math.PI * 2
+          q: `수학 #${list.length + 1}: ${a} × ${b}의 값은?`,
+          opts: [String(ansVal), String(ansVal + b), String(Math.max(1, ansVal - 2))],
+          ans: 0
         });
+        idx++;
       }
       return list;
-    }
+    })();
 
-    function startNewCareer(track) {
-      state = {
-        track,
-        rankIdx: 0,
-        xp: 0,
-        playSeconds: 0,
-        money: track === 'army' ? 150 : 300,
-        electionSupport: 35,
-        aiCitizens: generateAICitizens(),
-        remotePlayers: {},
-        nation: { budget: 50000, happy: 72, defense: 75, economy: 3.4, builtIds: [] }
-      };
-      saveProgress();
-      closeTrackModal();
-      enter3DWorld();
-    }
-
-    function resumeSavedGame() {
-      const savedRaw = localStorage.getItem('kp3d_save_' + userProfile.uid);
-      if (!savedRaw) return;
-      state = JSON.parse(savedRaw);
-      if (!state.aiCitizens || state.aiCitizens.length === 0) state.aiCitizens = generateAICitizens();
-      if (!state.nation) state.nation = { budget: 50000, happy: 72, defense: 75, economy: 3.4, builtIds: [] };
-      closeTrackModal();
-      enter3DWorld();
-    }
-
-    function saveProgress() {
-      localStorage.setItem('kp3d_save_' + userProfile.uid, JSON.stringify(state));
-      syncHallOfFame();
-      broadcastMultiplayerState();
-    }
-
-    async function syncHallOfFame() {
-      const ranks = state.track === 'army' ? ARMY_RANKS : CORP_RANKS;
-      const entry = {
-        uid: userProfile.uid,
-        name: userProfile.name,
-        track: state.track,
-        rankIdx: state.rankIdx,
-        rankName: ranks[state.rankIdx].name,
-        playSeconds: state.playSeconds
-      };
-      const raw = localStorage.getItem('kp3d_hof');
-      const list = raw ? JSON.parse(raw) : [];
-      const idx = list.findIndex(x => x.uid === entry.uid);
-      if (idx >= 0) {
-        if (entry.rankIdx >= list[idx].rankIdx || entry.playSeconds > list[idx].playSeconds) list[idx] = entry;
-      } else {
-        list.push(entry);
-      }
-      localStorage.setItem('kp3d_hof', JSON.stringify(list));
-      if (isFirebaseLive && firebaseDb) firebaseDb.ref('kp3d_hall_of_fame/' + entry.uid).set(entry);
-    }
-
-    async function renderHallOfFame() {
-      let list = [];
-      if (isFirebaseLive && firebaseDb) {
-        try {
-          const snap = await firebaseDb.ref('kp3d_hall_of_fame').once('value');
-          if (snap.val()) list = Object.values(snap.val());
-        } catch {}
-      }
-      if (list.length === 0) {
-        const raw = localStorage.getItem('kp3d_hof');
-        list = raw ? JSON.parse(raw) : [
-          { uid: 's1', name: '김도윤', rankName: '대통령', rankIdx: 19, playSeconds: 5120 },
-          { uid: 's2', name: '이서연', rankName: '국무총리', rankIdx: 18, playSeconds: 4610 },
-          { uid: 's3', name: '박지훈', rankName: '대장', rankIdx: 17, playSeconds: 4230 }
-        ];
-      }
-      list.sort((a, b) => (b.rankIdx - a.rankIdx) || (b.playSeconds - a.playSeconds));
-      document.getElementById('hall-of-fame-body').innerHTML = list.slice(0, 6).map((item, i) => `
-        <tr class="text-slate-200">
-          <td class="py-2 px-3 font-mono-num text-amber-400 font-bold">${i + 1}</td>
-          <td class="py-2 px-3 font-bold">${escapeHtml(item.name)}</td>
-          <td class="py-2 px-3 text-emerald-300 font-bold">${item.rankName}</td>
-          <td class="py-2 px-3 text-right font-mono-num text-slate-400">${Math.floor(item.playSeconds / 60)}분</td>
-        </tr>
-      `).join('');
-    }
-
-    function broadcastMultiplayerState() {
-      if (!activeRoomCode) return;
-      const ranks = state.track === 'army' ? ARMY_RANKS : CORP_RANKS;
-      const payload = {
-        roomCode: activeRoomCode,
-        uid: userProfile.uid,
-        name: userProfile.name,
-        track: state.track,
-        rankIdx: state.rankIdx,
-        rankName: ranks[state.rankIdx].name,
-        x: playerPos.x,
-        z: playerPos.z,
-        updatedAt: Date.now()
-      };
-      syncChannel.postMessage({ type: 'PLAYER_POS', payload });
-      if (isFirebaseLive && firebaseDb) firebaseDb.ref(`kp3d_rooms/${activeRoomCode}/players/${userProfile.uid}`).set(payload);
-    }
-
-    syncChannel.onmessage = (ev) => {
-      if (ev.data?.type === 'PLAYER_POS' && activeRoomCode && ev.data.payload.roomCode === activeRoomCode) {
-        const p = ev.data.payload;
-        if (p.uid !== userProfile.uid) state.remotePlayers[p.uid] = p;
-      }
+    let gameState = {
+      tab: 'quiz',
+      quizIdx: Math.floor(Math.random() * FULL_QUIZ_BANK.length),
+      secretWord: '',
+      twentyRound: 1,
+      targetNum: Math.floor(Math.random() * 50) + 1,
+      tries: 0,
+      reactionReady: false,
+      reactionStart: 0,
+      reactionTimeout: null
     };
 
-    /*************************************************************************
-     * 4. 구체화된 1인칭 3D 대한민국 건축물 & 실제 인체형 AI 시민 월드
-     *************************************************************************/
-    let scene, camera, renderer;
-    let playerPos = { x: 0, y: 1.75, z: 16 };
-    let yaw = 0, pitch = 0;
-    const keys = { w: false, a: false, s: false, d: false };
-    const padKeys = { w: false, a: false, s: false, d: false };
-    let aiHumanMeshes = [];
-    let built3DMeshes = {};
-    let currentNearZone = 'plaza';
+    function openGameUI() {
+      document.getElementById('game-modal').classList.remove('hidden');
+      renderGameBoard();
+      addLog('게임 UI 실행', 'ok');
+    }
 
-    const WORLD_ZONES = [
-      { id: 'army_base', name: '🪖 육군 종합훈련장 · 지휘본부', desc: '연병장·벙커·국기게양대에서 훈련을 수행해 육군 공적을 쌓습니다.', x: -25, z: -14, radius: 12, color: 0x22c55e },
-      { id: 'corp_tower', name: '🏢 대한민국 경제타워 (대기업 본사)', desc: '유리 커튼월 오피스타워와 로비에서 경영 실적을 올려 승진합니다.', x: 25, z: -14, radius: 12, color: 0x60a5fa },
-      { id: 'election_hall', name: '🗳 대한민국 국회의사당 · 선관위', desc: '24개 원형 열주와 청동 돔이 있는 의사당에서 공직 선거에 출마합니다.', x: 25, z: 16, radius: 12, color: 0xa78bfa },
-      { id: 'blue_house', name: '🏛 청와대 본관 · 대통령 집무실', desc: '청기와 지붕과 전통 열주가 있는 본관에서 국정을 운영하고 도시를 꾸밉니다.', x: 0, z: -30, radius: 13, color: 0xf59e0b }
-    ];
+    function closeGameUI() {
+      if (gameState.reactionTimeout) clearTimeout(gameState.reactionTimeout);
+      document.getElementById('game-modal').classList.add('hidden');
+    }
 
-    // 디테일 건축물 헬퍼 (기단, 본체, 창문/열주, 지붕, 간판/깃대)
-    function buildDetailedArmyBase(x, z) {
-      const grp = new THREE.Group();
-      grp.position.set(x, 0, z);
+    function switchGameTab(tabName) {
+      if (gameState.reactionTimeout) clearTimeout(gameState.reactionTimeout);
+      gameState.tab = tabName;
+      if (tabName === 'number') { gameState.targetNum = Math.floor(Math.random() * 50) + 1; gameState.tries = 0; }
+      renderGameBoard();
+    }
 
-      const apron = new THREE.Mesh(
-        new THREE.BoxGeometry(16, 0.25, 16),
-        new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.9 })
-      );
-      apron.position.y = 0.125;
-      grp.add(apron);
+    function renderGameBoard() {
+      const board = document.getElementById('game-board');
+      const scoreBar = `<div class="game-score-bar"><span>PLAYER: ${db.userName || 'USER'}</span><span>SCORE: ${db.gameScore} PTS</span></div>`;
+      if (gameState.tab === 'quiz') {
+        const item = FULL_QUIZ_BANK[gameState.quizIdx % FULL_QUIZ_BANK.length];
+        const paired = item.opts.map((txt, i) => ({ txt, correct: i === item.ans })).sort(() => Math.random() - 0.5);
+        board.innerHTML = `
+          ${scoreBar}
+          <div class="game-prompt"><strong>[${(gameState.quizIdx % FULL_QUIZ_BANK.length) + 1} / ${FULL_QUIZ_BANK.length}]</strong> ${item.q}</div>
+          <div class="game-choices">
+            ${paired.map((p, i) => `<button class="hud-btn" type="button" onclick="answerQuiz(${p.correct})">${i + 1}. ${p.txt}</button>`).join('')}
+          </div>
+          <div id="game-feedback" style="margin-top:8px; font-size:0.82rem; color:var(--accent);"></div>
+        `;
+      } else if (gameState.tab === 'twenty') {
+        if (!gameState.secretWord) {
+          board.innerHTML = `
+            ${scoreBar}
+            <div class="game-prompt"><strong>스무고개 (입력 단어가 정답)</strong><br>정답 단어를 입력하세요!</div>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="secret-word-input" placeholder="예: 거북선, 우주, 사랑" style="flex:1; background:#030a12; border:1px solid var(--primary-dim); color:#fff; padding:7px 10px; border-radius:4px;" />
+              <button class="hud-btn active" type="button" onclick="setSecretWord()">정답 확정</button>
+            </div>
+            <div id="game-feedback" style="margin-top:8px; font-size:0.82rem; color:var(--accent);"></div>
+          `;
+        } else {
+          const w = gameState.secretWord;
+          const clue = gameState.twentyRound === 1
+            ? `${w.length}글자이고 첫 글자는 '${w[0]}'입니다!`
+            : `정답 단어는 "${w}"입니다!`;
+          board.innerHTML = `
+            ${scoreBar}
+            <div class="game-prompt"><strong>스무고개 (${gameState.twentyRound}/20)</strong><br>정답: <strong>[${w}]</strong><br>${clue}</div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="hud-btn" type="button" onclick="nextTwentyHint()">다음 힌트</button>
+              <button class="hud-btn active" type="button" onclick="finishTwentyGame(true)">정답 완료 (+15점)</button>
+              <button class="hud-btn danger" type="button" onclick="finishTwentyGame(false)">새 정답</button>
+            </div>
+            <div id="game-feedback" style="margin-top:8px; font-size:0.82rem; color:var(--accent);"></div>
+          `;
+        }
+      } else if (gameState.tab === 'number') {
+        board.innerHTML = `
+          ${scoreBar}
+          <div class="game-prompt"><strong>1~50 숫자 맞추기</strong> (시도: ${gameState.tries}회)</div>
+          <div style="display:flex; gap:6px;">
+            <input type="number" id="num-guess" min="1" max="50" placeholder="1~50" style="flex:1; background:#030a12; border:1px solid var(--primary-dim); color:#fff; padding:7px 10px; border-radius:4px;" />
+            <button class="hud-btn active" type="button" onclick="checkNumGuess()">도전</button>
+          </div>
+          <div id="game-feedback" style="margin-top:8px; font-size:0.82rem; color:var(--accent);"></div>
+        `;
+      } else {
+        gameState.reactionReady = false;
+        board.innerHTML = `
+          ${scoreBar}
+          <div class="game-prompt"><strong>순발력 반응속도 테스트</strong><br>아래 박스가 초록색으로 바뀌는 순간 클릭하세요!</div>
+          <div class="reaction-pad" id="reaction-pad" onclick="handleReactionClick()">초록색이 될 때까지 대기...</div>
+          <div id="game-feedback" style="margin-top:8px; font-size:0.82rem; color:var(--accent);"></div>
+        `;
+        const delay = Math.floor(Math.random() * 2200) + 1200;
+        gameState.reactionTimeout = setTimeout(() => {
+          const pad = document.getElementById('reaction-pad');
+          if (!pad) return;
+          pad.classList.add('go');
+          pad.textContent = '지금 클릭!';
+          gameState.reactionReady = true;
+          gameState.reactionStart = performance.now();
+        }, delay);
+      }
+    }
 
-      const bunker = new THREE.Mesh(
-        new THREE.BoxGeometry(11, 5.5, 8),
-        new THREE.MeshStandardMaterial({ color: 0x3f4e3a, roughness: 0.75 })
-      );
-      bunker.position.set(0, 2.75, -1);
-      grp.add(bunker);
+    function handleReactionClick() {
+      const fb = document.getElementById('game-feedback');
+      if (!gameState.reactionReady) {
+        if (gameState.reactionTimeout) clearTimeout(gameState.reactionTimeout);
+        fb.style.color = 'var(--warn)';
+        fb.textContent = '너무 빨리 눌렀습니다! 다시 시작합니다.';
+        setTimeout(() => renderGameBoard(), 900);
+        return;
+      }
+      const ms = Math.round(performance.now() - gameState.reactionStart);
+      gameState.reactionReady = false;
+      db.gameScore += 10;
+      savePersistentDB(db);
+      fb.style.color = 'var(--accent)';
+      fb.textContent = `반응속도 ${ms}ms! (+10점) 다시 하려면 1.5초 후 자동 초기화됩니다.`;
+      setTimeout(() => renderGameBoard(), 1500);
+    }
 
-      const parapet = new THREE.Mesh(
-        new THREE.BoxGeometry(11.6, 0.7, 8.6),
-        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 })
-      );
-      parapet.position.set(0, 5.7, -1);
-      grp.add(parapet);
+    function setSecretWord() {
+      const val = (document.getElementById('secret-word-input')?.value || '').trim();
+      if (!val) return;
+      gameState.secretWord = val; gameState.twentyRound = 1; renderGameBoard();
+    }
+    function nextTwentyHint() { gameState.twentyRound++; renderGameBoard(); }
+    function finishTwentyGame(won) {
+      if (won) { db.gameScore += 15; savePersistentDB(db); }
+      gameState.secretWord = ''; gameState.twentyRound = 1; renderGameBoard();
+    }
+    function answerQuiz(isCorrect) {
+      const fb = document.getElementById('game-feedback');
+      if (isCorrect) {
+        db.gameScore += 10; savePersistentDB(db);
+        fb.textContent = '정답입니다! +10점';
+        speak('정답입니다!');
+        setTimeout(() => { gameState.quizIdx = (gameState.quizIdx + 1) % FULL_QUIZ_BANK.length; renderGameBoard(); }, 650);
+      } else {
+        fb.style.color = 'var(--warn)'; fb.textContent = '다시 선택해 보세요!';
+      }
+    }
+    function checkNumGuess() {
+      const val = Number(document.getElementById('num-guess')?.value);
+      const fb = document.getElementById('game-feedback');
+      if (!val) return;
+      gameState.tries++;
+      if (val === gameState.targetNum) {
+        db.gameScore += 20; savePersistentDB(db);
+        fb.style.color = 'var(--accent)'; fb.textContent = `빙고! ${gameState.targetNum} 정답 (+20점)`;
+        speak('빙고!');
+        gameState.targetNum = Math.floor(Math.random() * 50) + 1; gameState.tries = 0;
+      } else if (val < gameState.targetNum) {
+        fb.style.color = 'var(--primary)'; fb.textContent = `${val}보다 큽니다!`;
+      } else {
+        fb.style.color = 'var(--primary)'; fb.textContent = `${val}보다 작습니다!`;
+      }
+    }
 
-      // 방탄 창문 슬릿
-      for (let i = -3.5; i <= 3.5; i += 2.3) {
-        const win = new THREE.Mesh(
-          new THREE.BoxGeometry(1.1, 0.85, 0.2),
-          new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x4ade80, emissiveIntensity: 0.35 })
-        );
-        win.position.set(i, 3.6, 3.05);
-        grp.add(win);
+    /* =========================================================
+       7. 모드 동기화, 파형, 시계, 로그, 기억 메모
+    ========================================================= */
+    function syncModeUI() {
+      document.body.classList.remove('theme-combat', 'theme-stealth', 'mode-meal', 'mode-sleep');
+      if (db.theme === 'combat') document.body.classList.add('theme-combat');
+      if (db.theme === 'stealth') document.body.classList.add('theme-stealth');
+      if (db.mealMode) document.body.classList.add('mode-meal');
+      if (db.sleepMode) document.body.classList.add('mode-sleep');
+
+      const activePill = document.getElementById('pill-active-mode');
+      const protoPill = document.getElementById('pill-protocol');
+      const enginePill = document.getElementById('pill-engine');
+      const mealBtn = document.getElementById('btn-mode-meal');
+      const sleepBtn = document.getElementById('btn-mode-sleep');
+
+      if (db.sleepMode) { activePill.textContent = 'MODE: SLEEP'; activePill.className = 'mode-pill'; }
+      else if (db.mealMode) { activePill.textContent = 'MODE: MEAL'; activePill.className = 'mode-pill active'; }
+      else { activePill.textContent = 'MODE: ACTIVE'; activePill.className = 'mode-pill active'; }
+
+      protoPill.textContent = `PROTO: ${db.theme === 'combat' ? 'COMBAT' : db.theme === 'stealth' ? 'STEALTH' : 'STANDARD'}`;
+      enginePill.textContent = 'AI: v6.0 CONTEXT';
+      mealBtn.classList.toggle('mode-active', !!db.mealMode);
+      document.getElementById('tag-meal-mode').textContent = db.mealMode ? 'ON' : 'OFF';
+      sleepBtn.classList.toggle('mode-active', !!db.sleepMode);
+      document.getElementById('tag-sleep-mode').textContent = db.sleepMode ? 'ON' : 'OFF';
+      document.getElementById('footer-left').innerHTML =
+        `LINK: <span class="status-online">CONTEXT v6.0</span> | MODE: ${db.sleepMode ? 'SLEEP' : db.mealMode ? 'MEAL' : 'ACTIVE'}`;
+    }
+
+    async function toggleMealMode(forceState = null) {
+      const nextState = forceState !== null ? forceState : !db.mealMode;
+      db.mealMode = nextState;
+      if (nextState) db.sleepMode = false;
+      savePersistentDB(db); syncModeUI();
+      if (nextState) {
+        const mealText = await fetchOnbitMeal('오늘');
+        const msg = `[급식모드 ON]\n${mealText}`;
+        document.getElementById('ai-response').innerText = msg; speak(msg);
+      } else {
+        const msg = '급식모드를 껐습니다.';
+        document.getElementById('ai-response').innerText = msg; speak(msg);
+      }
+    }
+
+    function toggleSleepMode(forceState = null) {
+      const nextState = forceState !== null ? forceState : !db.sleepMode;
+      db.sleepMode = nextState; savePersistentDB(db);
+      if (nextState) {
+        stopSpeaking(true); runtime.wakeWordMode = false;
+        document.getElementById('wake-btn').classList.remove('active');
+        try { recognition?.stop(); } catch (e) {}
+        setCoreState('', 'SLEEPING'); syncModeUI();
+        document.getElementById('ai-response').innerText = '수면모드입니다.';
+      } else {
+        syncModeUI(); setCoreState('', 'READY');
+        const msg = '깨어났습니다!';
+        document.getElementById('ai-response').innerText = msg; speak(msg);
+      }
+      updateFooterStatus();
+    }
+
+    const canvas = document.getElementById('visualizer-canvas');
+    const ctx = canvas.getContext('2d');
+    let phase = 0;
+    function renderVisualizer() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (db.sleepMode) { requestAnimationFrame(renderVisualizer); return; }
+      const cx = canvas.width / 2, cy = canvas.height / 2, baseRadius = 80, bars = 52;
+      const primaryColor = getComputedStyle(document.body).getPropertyValue('--primary').trim() || '#00f0ff';
+      const accentColor = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#52ffa8';
+      phase += 0.08;
+      for (let i = 0; i < bars; i++) {
+        const angle = (i / bars) * Math.PI * 2;
+        const amp = (runtime.isListening || runtime.isSpeaking) ? Math.abs(Math.sin(phase * 2.8 + i * 0.45)) * 15 + 3 : Math.sin(phase + i * 0.3) * 2 + 3;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(angle) * baseRadius, cy + Math.sin(angle) * baseRadius);
+        ctx.lineTo(cx + Math.cos(angle) * (baseRadius + amp), cy + Math.sin(angle) * (baseRadius + amp));
+        ctx.strokeStyle = runtime.isListening ? accentColor : primaryColor;
+        ctx.lineWidth = 2; ctx.stroke();
+      }
+      requestAnimationFrame(renderVisualizer);
+    }
+    requestAnimationFrame(renderVisualizer);
+
+    function updateClock() {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      const days = ['일', '월', '화', '수', '목', '금', '토'];
+      document.getElementById('clock-time').textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+      document.getElementById('clock-date').textContent = `${now.getFullYear()}/${pad(now.getMonth() + 1)}/${pad(now.getDate())}(${days[now.getDay()]})`;
+      const elapsed = Math.floor((Date.now() - runtime.startTime) / 1000);
+      document.getElementById('uptime-display').textContent = `UPTIME ${pad(Math.floor(elapsed / 3600))}:${pad(Math.floor((elapsed % 3600) / 60))}:${pad(elapsed % 60)}`;
+    }
+    setInterval(updateClock, 1000); updateClock();
+
+    function addLog(message, type = 'info') {
+      const logBox = document.getElementById('activity-log');
+      const div = document.createElement('div');
+      div.className = `log-entry ${type}`;
+      div.textContent = `${new Date().toTimeString().split(' ')[0]} ${message}`;
+      logBox.insertBefore(div, logBox.firstChild);
+      if (logBox.children.length > 28) logBox.removeChild(logBox.lastChild);
+    }
+
+    function renderMemories() {
+      const list = document.getElementById('memory-list');
+      document.getElementById('memory-count').textContent = `${db.memories.length}건`;
+      if (db.memories.length === 0) {
+        list.innerHTML = '<div style="color:var(--text-muted); font-size:0.72rem;">"~기억해 둬"라고 말하면 저장됩니다.</div>'; return;
+      }
+      list.innerHTML = db.memories.map((m, idx) => `
+        <div class="memory-item"><span>• ${m.text}</span><span class="memory-del" onclick="deleteMemory(${idx})">✕</span></div>
+      `).join('');
+    }
+
+    function addMemory(text) {
+      const clean = text.replace(/기억해\s*(둬|줘|해|하라)?/g, '').trim();
+      if (!clean) return false;
+      db.memories.unshift({ text: clean });
+      if (db.memories.length > 20) db.memories.pop();
+      savePersistentDB(db); renderMemories(); return clean;
+    }
+    function deleteMemory(idx) { db.memories.splice(idx, 1); savePersistentDB(db); renderMemories(); }
+
+    function setCoreState(mode, labelText) {
+      if (db.sleepMode) {
+        document.getElementById('core-wrapper').className = 'core-wrapper';
+        document.getElementById('status-label').textContent = 'SLEEP MODE'; return;
+      }
+      document.getElementById('core-wrapper').className = 'core-wrapper ' + (mode || '');
+      document.getElementById('status-label').textContent = labelText || 'READY';
+    }
+
+    /* =========================================================
+       8. 사람처럼 자연스러운 음성 합성 (호흡·억양 완급 적용)
+    ========================================================= */
+    let cachedVoices = [];
+    function loadVoices() { if ('speechSynthesis' in window) cachedVoices = window.speechSynthesis.getVoices(); }
+    if ('speechSynthesis' in window) { loadVoices(); window.speechSynthesis.onvoiceschanged = loadVoices; }
+
+    function pickBestKoreanVoice(preferMale) {
+      const koVoices = cachedVoices.filter(v => v.lang.toLowerCase().includes('ko'));
+      if (koVoices.length === 0) return null;
+      const priority = preferMale
+        ? ['InJoon', 'Hyunsu', 'BongJin', 'Google 한국의', 'Yuna', 'Sora', 'Natural', 'Online', 'Samsung']
+        : ['SunHi', 'Yuna', 'Sora', 'Google 한국의', 'Natural', 'Online', 'Samsung'];
+      for (const kw of priority) { const f = koVoices.find(v => v.name.includes(kw)); if (f) return f; }
+      return koVoices.find(v => !v.name.includes('Heami')) || koVoices[0];
+    }
+
+    async function speak(text, onFinishedCallback = null) {
+      stopSpeaking(true);
+      if (db.sleepMode) { if (onFinishedCallback) onFinishedCallback(); return; }
+      const cleanText = text.replace(/[*#`\[\]•]/g, '').replace(/\n+/g, '. ').trim();
+      if (!cleanText) { if (onFinishedCallback) onFinishedCallback(); return; }
+      runtime.isSpeaking = true;
+
+      if (db.openaiKey) {
+        try {
+          setCoreState('speaking', 'VOICE SYNTH');
+          const res = await fetch('https://api.openai.com/v1/audio/speech', {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${db.openaiKey}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ model: 'tts-1', voice: db.voiceType || 'onyx', input: cleanText.slice(0, 500), speed: 1.06 })
+          });
+          if (res.ok) {
+            const blob = await res.blob();
+            const audioUrl = URL.createObjectURL(blob);
+            const audio = new Audio(audioUrl);
+            runtime.currentAudio = audio;
+            audio.onended = () => {
+              URL.revokeObjectURL(audioUrl); runtime.isSpeaking = false;
+              setCoreState(runtime.isListening ? 'listening' : '', runtime.isListening ? 'LISTENING' : 'READY');
+              if (onFinishedCallback) onFinishedCallback();
+            };
+            await audio.play(); return;
+          }
+        } catch (e) {}
       }
 
-      // 깃대 & 태극기 패널
-      const pole = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.12, 0.14, 11, 8),
-        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.7, roughness: 0.25 })
-      );
-      pole.position.set(-6.2, 5.5, 5.5);
-      grp.add(pole);
+      if (!('speechSynthesis' in window)) { runtime.isSpeaking = false; if (onFinishedCallback) onFinishedCallback(); return; }
+      if (cachedVoices.length === 0) loadVoices();
+      const preferMale = (db.voiceType === 'onyx' || db.voiceType === 'echo');
+      const bestVoice = pickBestKoreanVoice(preferMale);
 
-      const flag = new THREE.Mesh(
-        new THREE.BoxGeometry(2.4, 1.5, 0.08),
-        new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0x0047a0, emissiveIntensity: 0.18 })
-      );
-      flag.position.set(-4.95, 9.8, 5.5);
-      grp.add(flag);
+      // 쉼표와 문장 부호 단위로 자연스러운 호흡 분할
+      const phrases = cleanText.split(/(?<=[,.!?])\s+/).filter(Boolean);
+      let idx = 0;
 
-      scene.add(grp);
-    }
+      function playNext() {
+        if (!runtime.isSpeaking || db.sleepMode || idx >= phrases.length) {
+          runtime.isSpeaking = false;
+          setCoreState(runtime.isListening ? 'listening' : '', runtime.isListening ? 'LISTENING' : 'READY');
+          if (onFinishedCallback) onFinishedCallback(); return;
+        }
+        const chunk = phrases[idx++].trim();
+        if (!chunk) { playNext(); return; }
 
-    function buildDetailedCorpTower(x, z) {
-      const grp = new THREE.Group();
-      grp.position.set(x, 0, z);
+        const utt = new SpeechSynthesisUtterance(chunk);
+        utt.lang = 'ko-KR';
+        if (bestVoice) utt.voice = bestVoice;
 
-      // 포디움(저층 로비)
-      const podium = new THREE.Mesh(
-        new THREE.BoxGeometry(12, 4.2, 12),
-        new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.35, roughness: 0.4 })
-      );
-      podium.position.y = 2.1;
-      grp.add(podium);
+        // 질문·감탄·평서문에 따른 사람 같은 억양과 속도 변화
+        const isQuestion = chunk.endsWith('?');
+        const isExclaim = chunk.endsWith('!');
+        utt.rate = isExclaim ? 1.07 : 1.03;
+        utt.pitch = preferMale
+          ? (isQuestion ? 1.01 : isExclaim ? 0.99 : 0.95)
+          : (isQuestion ? 1.09 : isExclaim ? 1.07 : 1.02);
 
-      // 고층 유리 커튼월 타워
-      const tower = new THREE.Mesh(
-        new THREE.BoxGeometry(8.2, 22, 8.2),
-        new THREE.MeshStandardMaterial({ color: 0x1d4ed8, metalness: 0.72, roughness: 0.2 })
-      );
-      tower.position.y = 15.2;
-      grp.add(tower);
-
-      // 수평 커튼월 띠 & 창문 라인
-      for (let h = 6; h <= 24; h += 3) {
-        const band = new THREE.Mesh(
-          new THREE.BoxGeometry(8.45, 0.32, 8.45),
-          new THREE.MeshStandardMaterial({ color: 0x93c5fd, metalness: 0.8, roughness: 0.2 })
-        );
-        band.position.y = h;
-        grp.add(band);
+        utt.onstart = () => setCoreState('speaking', 'SPEAKING');
+        utt.onend = () => {
+          const pauseMs = chunk.endsWith(',') ? 120 : 210;
+          setTimeout(playNext, pauseMs);
+        };
+        utt.onerror = playNext;
+        window.speechSynthesis.speak(utt);
       }
-
-      // 옥상 헬리패드/첨탑
-      const spire = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.18, 0.5, 5.5, 12),
-        new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.8, roughness: 0.2 })
-      );
-      spire.position.y = 28.8;
-      grp.add(spire);
-
-      scene.add(grp);
+      playNext();
     }
 
-    function buildDetailedAssemblyHall(x, z) {
-      const grp = new THREE.Group();
-      grp.position.set(x, 0, z);
-
-      // 계단식 기단
-      const base1 = new THREE.Mesh(
-        new THREE.BoxGeometry(15, 1.2, 13),
-        new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.7 })
-      );
-      base1.position.y = 0.6;
-      grp.add(base1);
-
-      const hall = new THREE.Mesh(
-        new THREE.BoxGeometry(12.6, 5.2, 10.6),
-        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.6 })
-      );
-      hall.position.y = 3.8;
-      grp.add(hall);
-
-      // 정면·측면 열주(기둥)
-      const colGeo = new THREE.CylinderGeometry(0.26, 0.28, 5.0, 12);
-      const colMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45 });
-      for (let cx = -5.2; cx <= 5.2; cx += 2.6) {
-        const cFront = new THREE.Mesh(colGeo, colMat);
-        cFront.position.set(cx, 3.8, 5.5);
-        const cBack = new THREE.Mesh(colGeo, colMat);
-        cBack.position.set(cx, 3.8, -5.5);
-        grp.add(cFront, cBack);
-      }
-
-      // 청동 돔
-      const dome = new THREE.Mesh(
-        new THREE.SphereGeometry(4.2, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2),
-        new THREE.MeshStandardMaterial({ color: 0x0f766e, metalness: 0.55, roughness: 0.3 })
-      );
-      dome.position.y = 6.4;
-      grp.add(dome);
-
-      scene.add(grp);
+    function stopSpeaking(silent = false) {
+      runtime.isSpeaking = false;
+      if (runtime.currentAudio) { runtime.currentAudio.pause(); runtime.currentAudio = null; }
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (!silent) { setCoreState('', 'READY'); addLog('음성 중단', 'warn'); }
     }
 
-    function buildDetailedBlueHouse(x, z) {
-      const grp = new THREE.Group();
-      grp.position.set(x, 0, z);
-
-      // 석조 기단
-      const stylobate = new THREE.Mesh(
-        new THREE.BoxGeometry(18, 1.4, 11),
-        new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.75 })
-      );
-      stylobate.position.y = 0.7;
-      grp.add(stylobate);
-
-      // 백색 본관 벽체
-      const mainWall = new THREE.Mesh(
-        new THREE.BoxGeometry(15.6, 5.4, 8.8),
-        new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.55 })
-      );
-      mainWall.position.y = 4.1;
-      grp.add(mainWall);
-
-      // 2층 청기와 지붕 & 1층 처마 지붕
-      const lowerRoof = new THREE.Mesh(
-        new THREE.ConeGeometry(12.2, 2.2, 4),
-        new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.4, metalness: 0.25 })
-      );
-      lowerRoof.position.y = 7.4;
-      lowerRoof.rotation.y = Math.PI / 4;
-      grp.add(lowerRoof);
-
-      const upperRoof = new THREE.Mesh(
-        new THREE.ConeGeometry(7.2, 2.8, 4),
-        new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.35, metalness: 0.3 })
-      );
-      upperRoof.position.y = 9.5;
-      upperRoof.rotation.y = Math.PI / 4;
-      grp.add(upperRoof);
-
-      // 금빛 문장
-      const emblem = new THREE.Mesh(
-        new THREE.CylinderGeometry(1.1, 1.1, 0.2, 20),
-        new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.85, roughness: 0.2 })
-      );
-      emblem.rotation.x = Math.PI / 2;
-      emblem.position.set(0, 5.2, 4.48);
-      grp.add(emblem);
-
-      scene.add(grp);
+    function testVoice() {
+      const wasSleep = db.sleepMode; db.sleepMode = false;
+      const tempName = document.getElementById('setting-username').value.trim() || db.userName || '주인';
+      db.voiceType = document.getElementById('setting-voice-type').value;
+      speak(`안녕하세요, ${tempName} 님. 호흡과 억양을 다듬은 자연스러운 목소리 테스트입니다!`, () => { db.sleepMode = wasSleep; });
     }
 
-    // 사람 형태 캐릭터 생성 (머리, 모자/헤어, 목, 상체, 양팔 피벗, 양다리 피벗)
-    function createHumanCharacterMesh(isArmy, rankIdx) {
-      const root = new THREE.Group();
-      const isSenior = rankIdx >= 10;
-
-      const jacketColor = isArmy
-        ? (isSenior ? 0x1e3a2f : 0x2d4a28)
-        : (isSenior ? 0x111827 : 0x1e3a8a);
-      const pantsColor = isArmy ? 0x1f2d1d : 0x1e293b;
-      const skinColor = 0xf5cba7;
-
-      const skinMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.65 });
-      const jacketMat = new THREE.MeshStandardMaterial({ color: jacketColor, roughness: 0.55 });
-      const pantsMat = new THREE.MeshStandardMaterial({ color: pantsColor, roughness: 0.7 });
-
-      // 다리 피벗 (왼쪽 / 오른쪽)
-      const leftLegPivot = new THREE.Group();
-      leftLegPivot.position.set(-0.16, 0.78, 0);
-      const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.78, 0.22), pantsMat);
-      leftLeg.position.y = -0.39;
-      const leftShoe = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.1, 0.3), new THREE.MeshStandardMaterial({ color: 0x09090b }));
-      leftShoe.position.set(0, -0.73, 0.04);
-      leftLegPivot.add(leftLeg, leftShoe);
-
-      const rightLegPivot = new THREE.Group();
-      rightLegPivot.position.set(0.16, 0.78, 0);
-      const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.78, 0.22), pantsMat);
-      rightLeg.position.y = -0.39;
-      const rightShoe = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.1, 0.3), new THREE.MeshStandardMaterial({ color: 0x09090b }));
-      rightShoe.position.set(0, -0.73, 0.04);
-      rightLegPivot.add(rightLeg, rightShoe);
-
-      // 몸통
-      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.72, 0.28), jacketMat);
-      torso.position.y = 1.14;
-
-      // 넥타이 / 계급장 포인트
-      const tie = new THREE.Mesh(
-        new THREE.BoxGeometry(0.09, 0.42, 0.04),
-        new THREE.MeshStandardMaterial({ color: isArmy ? 0xf59e0b : 0xef4444 })
-      );
-      tie.position.set(0, 1.18, 0.15);
-
-      // 팔 피벗 (왼쪽 / 오른쪽)
-      const leftArmPivot = new THREE.Group();
-      leftArmPivot.position.set(-0.35, 1.44, 0);
-      const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.62, 0.18), jacketMat);
-      leftArm.position.y = -0.28;
-      const leftHand = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.15), skinMat);
-      leftHand.position.y = -0.62;
-      leftArmPivot.add(leftArm, leftHand);
-
-      const rightArmPivot = new THREE.Group();
-      rightArmPivot.position.set(0.35, 1.44, 0);
-      const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.62, 0.18), jacketMat);
-      rightArm.position.y = -0.28;
-      const rightHand = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.15), skinMat);
-      rightHand.position.y = -0.62;
-      rightArmPivot.add(rightArm, rightHand);
-
-      // 머리 & 모자/머리스타일
-      const headGroup = new THREE.Group();
-      headGroup.position.set(0, 1.72, 0);
-      const head = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.36, 0.34), skinMat);
-      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x09090b });
-      const leftEye = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.03), eyeMat);
-      leftEye.position.set(-0.08, 0.03, 0.175);
-      const rightEye = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.03), eyeMat);
-      rightEye.position.set(0.08, 0.03, 0.175);
-
-      const hat = new THREE.Mesh(
-        new THREE.BoxGeometry(0.38, 0.13, 0.4),
-        new THREE.MeshStandardMaterial({ color: isArmy ? 0x14532d : 0x1e293b })
-      );
-      hat.position.set(0, 0.21, 0.02);
-
-      headGroup.add(head, leftEye, rightEye, hat);
-      root.add(leftLegPivot, rightLegPivot, torso, tie, leftArmPivot, rightArmPivot, headGroup);
-
-      return { root, leftLegPivot, rightLegPivot, leftArmPivot, rightArmPivot };
-    }
-
-    function init3DScene() {
-      const container = document.getElementById('three-container');
-      container.innerHTML = '';
-
-      scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x0b1324);
-      scene.fog = new THREE.FogExp2(0x0b1324, 0.009);
-
-      camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 300);
-      camera.position.set(playerPos.x, playerPos.y, playerPos.z);
-
-      renderer = new THREE.WebGLRenderer({ antialias: true });
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      container.appendChild(renderer.domElement);
-
-      const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 1.25);
-      scene.add(hemi);
-      const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.2);
-      dirLight.position.set(40, 65, 30);
-      scene.add(dirLight);
-
-      // 지면 & 가로등·도로
-      const ground = new THREE.Mesh(
-        new THREE.PlaneGeometry(170, 170),
-        new THREE.MeshStandardMaterial({ color: 0x162033, roughness: 0.85 })
-      );
-      ground.rotation.x = -Math.PI / 2;
-      scene.add(ground);
-
-      const grid = new THREE.GridHelper(170, 34, 0x334155, 0x1e293b);
-      grid.position.y = 0.02;
-      scene.add(grid);
-
-      // 중앙 광장 태극 문양
-      const plazaRed = new THREE.Mesh(
-        new THREE.CylinderGeometry(7.5, 7.5, 0.08, 36, 1, false, 0, Math.PI),
-        new THREE.MeshStandardMaterial({ color: 0xcd2e3a })
-      );
-      plazaRed.position.set(0, 0.04, 4);
-      scene.add(plazaRed);
-
-      const plazaBlue = new THREE.Mesh(
-        new THREE.CylinderGeometry(7.5, 7.5, 0.08, 36, 1, false, Math.PI, Math.PI),
-        new THREE.MeshStandardMaterial({ color: 0x0047a0 })
-      );
-      plazaBlue.position.set(0, 0.04, 4);
-      scene.add(plazaBlue);
-
-      // 구체화된 4대 건물 건축
-      buildDetailedArmyBase(-25, -14);
-      buildDetailedCorpTower(25, -14);
-      buildDetailedAssemblyHall(25, 16);
-      buildDetailedBlueHouse(0, -30);
-
-      // 구역 바닥 링
-      WORLD_ZONES.forEach(z => {
-        const ring = new THREE.Mesh(
-          new THREE.RingGeometry(z.radius - 0.5, z.radius, 40),
-          new THREE.MeshBasicMaterial({ color: z.color, side: THREE.DoubleSide })
-        );
-        ring.rotation.x = -Math.PI / 2;
-        ring.position.set(z.x, 0.06, z.z);
-        scene.add(ring);
-      });
-
-      // 사람 형태 AI 시민 40명 스폰
-      aiHumanMeshes = state.aiCitizens.map(ai => {
-        const parts = createHumanCharacterMesh(ai.track === 'army', ai.rankIdx);
-        parts.root.position.set(ai.x, 0, ai.z);
-        parts.root.rotation.y = ai.dir;
-        scene.add(parts.root);
-        return { data: ai, parts };
-      });
-
-      built3DMeshes = {};
-      (state.nation.builtIds || []).forEach(id => spawnTycoonLandmark3D(id));
-
-      window.addEventListener('resize', onWindowResize);
-      animate3D();
-    }
-
-    function spawnTycoonLandmark3D(id) {
-      if (!scene || built3DMeshes[id]) return;
-      const b = TYCOON_BUILDINGS.find(x => x.id === id);
-      if (!b) return;
-      const [x, , z] = b.pos;
-      const grp = new THREE.Group();
-      grp.position.set(x, 0, z);
-
-      const base = new THREE.Mesh(
-        new THREE.BoxGeometry(9, 2.2, 9),
-        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 })
-      );
-      base.position.y = 1.1;
-
-      const tower = new THREE.Mesh(
-        new THREE.CylinderGeometry(2.2, 3.6, 16, 18),
-        new THREE.MeshStandardMaterial({ color: b.color, emissive: b.color, emissiveIntensity: 0.25, metalness: 0.5, roughness: 0.3 })
-      );
-      tower.position.y = 10.2;
-
-      const beacon = new THREE.Mesh(
-        new THREE.SphereGeometry(1.1, 14, 14),
-        new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: b.color, emissiveIntensity: 0.7 })
-      );
-      beacon.position.y = 19.2;
-
-      grp.add(base, tower, beacon);
-      scene.add(grp);
-      built3DMeshes[id] = grp;
-    }
-
-    function onWindowResize() {
-      if (!camera || !renderer) return;
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    }
-
-    function requestPointerLockSafe() {
-      const el = renderer?.domElement;
-      if (el && el.requestPointerLock) el.requestPointerLock();
-    }
-
-    // 데스크톱 마우스 시점 회전 (포인터 락 + 드래그 둘 다 지원)
-    let isDraggingLook = false;
-    let lastMouseX = 0, lastMouseY = 0;
-
-    document.addEventListener('mousedown', (e) => {
-      if (e.target === renderer?.domElement) {
-        isDraggingLook = true;
-        lastMouseX = e.clientX;
-        lastMouseY = e.clientY;
-      }
-    });
-    document.addEventListener('mouseup', () => { isDraggingLook = false; });
-    document.addEventListener('mousemove', (e) => {
-      if (document.pointerLockElement === renderer?.domElement) {
-        yaw -= e.movementX * 0.0024;
-        pitch -= e.movementY * 0.0022;
-        pitch = Math.max(-Math.PI / 2.4, Math.min(Math.PI / 2.4, pitch));
-      } else if (isDraggingLook) {
-        const dx = e.clientX - lastMouseX;
-        const dy = e.clientY - lastMouseY;
-        lastMouseX = e.clientX;
-        lastMouseY = e.clientY;
-        yaw -= dx * 0.005;
-        pitch -= dy * 0.004;
-        pitch = Math.max(-Math.PI / 2.4, Math.min(Math.PI / 2.4, pitch));
-      }
-    });
-
-    // 패드 / 모바일 터치 이동 버튼 바인딩 (pointerdown/up/cancel/leave 모두 처리)
-    function bindPadButton(id, keyName) {
-      const btn = document.getElementById(id);
-      if (!btn) return;
-      const setOn = (e) => { e.preventDefault(); EpicBgmEngine.start(state.track); padKeys[keyName] = true; };
-      const setOff = (e) => { e.preventDefault(); padKeys[keyName] = false; };
-      btn.addEventListener('pointerdown', setOn);
-      btn.addEventListener('pointerup', setOff);
-      btn.addEventListener('pointercancel', setOff);
-      btn.addEventListener('pointerleave', setOff);
-    }
-    bindPadButton('pad-w', 'w');
-    bindPadButton('pad-a', 'a');
-    bindPadButton('pad-s', 's');
-    bindPadButton('pad-d', 'd');
-
-    // 패드 / 모바일 화면 회전 패드 (pointerdown -> pointermove -> pointerup)
-    const lookPad = document.getElementById('touch-look-pad');
-    let lookPointerId = null;
-    let lastLookX = 0, lastLookY = 0;
-
-    if (lookPad) {
-      lookPad.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        EpicBgmEngine.start(state.track);
-        lookPointerId = e.pointerId;
-        lastLookX = e.clientX;
-        lastLookY = e.clientY;
-        lookPad.setPointerCapture(e.pointerId);
-      });
-      lookPad.addEventListener('pointermove', (e) => {
-        if (e.pointerId !== lookPointerId) return;
-        const dx = e.clientX - lastLookX;
-        const dy = e.clientY - lastLookY;
-        lastLookX = e.clientX;
-        lastLookY = e.clientY;
-        yaw -= dx * 0.0075;
-        pitch -= dy * 0.006;
-        pitch = Math.max(-Math.PI / 2.4, Math.min(Math.PI / 2.4, pitch));
-      });
-      const endLook = (e) => {
-        if (e.pointerId === lookPointerId) {
-          lookPointerId = null;
+    /* =========================================================
+       9. 음성 인식, 타이머, 급식, 날씨, 시간표, 명령 라우터
+    ========================================================= */
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = 'ko-KR'; recognition.interimResults = false; recognition.continuous = false;
+      recognition.onstart = () => {
+        runtime.isListening = true; document.getElementById('mic-btn').classList.add('active');
+        updateFooterStatus(); setCoreState('listening', 'LISTENING');
+      };
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript.trim();
+        if (db.sleepMode) {
+          if (transcript.includes('깨어나') || transcript.includes('수면') || transcript.includes('해제') || transcript.includes('자비스')) toggleSleepMode(false);
+          return;
+        }
+        if (runtime.wakeWordMode && !runtime.awaitingWakeCommand) {
+          if (transcript.includes('자비스')) {
+            const afterWake = transcript.replace(/.*자비스[야,님]?\s*/, '').trim();
+            if (afterWake.length > 0) processCommand(afterWake);
+            else {
+              runtime.awaitingWakeCommand = true;
+              speak('네.', () => { if (runtime.wakeWordMode) try { recognition.start(); } catch (e) {} });
+            }
+          }
+        } else {
+          runtime.awaitingWakeCommand = false; processCommand(transcript);
         }
       };
-      lookPad.addEventListener('pointerup', endLook);
-      lookPad.addEventListener('pointercancel', endLook);
+      recognition.onerror = () => { runtime.isListening = false; };
+      recognition.onend = () => {
+        runtime.isListening = false; document.getElementById('mic-btn').classList.remove('active');
+        updateFooterStatus(); if (!runtime.isSpeaking) setCoreState('', 'READY');
+        if (runtime.wakeWordMode && !runtime.isSpeaking && !db.sleepMode) {
+          setTimeout(() => { if (runtime.wakeWordMode && !runtime.isListening && !runtime.isSpeaking && !db.sleepMode) try { recognition.start(); } catch (e) {} }, 180);
+        }
+      };
     }
 
-    document.addEventListener('keydown', (e) => {
-      const k = e.key.toLowerCase();
-      if (k === 'w' || e.key === 'ArrowUp') keys.w = true;
-      if (k === 's' || e.key === 'ArrowDown') keys.s = true;
-      if (k === 'a' || e.key === 'ArrowLeft') keys.a = true;
-      if (k === 'd' || e.key === 'ArrowRight') keys.d = true;
-      if (k === 'e' && !document.getElementById('screen-game').classList.contains('hidden')) {
-        triggerZoneAction();
+    function updateFooterStatus() {
+      document.getElementById('mic-status').textContent = `MIC: ${runtime.isListening ? 'ON' : 'OFF'} | WAKE: ${runtime.wakeWordMode ? 'ON' : 'OFF'}`;
+    }
+    function toggleMic() {
+      if (db.sleepMode) { toggleSleepMode(false); return; }
+      if (!recognition) { alert('음성 인식을 지원하지 않는 브라우저입니다.'); return; }
+      if (runtime.isListening) { runtime.wakeWordMode = false; document.getElementById('wake-btn').classList.remove('active'); recognition.stop(); }
+      else { stopSpeaking(true); runtime.awaitingWakeCommand = true; recognition.start(); }
+    }
+    function toggleWakeMode() {
+      if (!recognition) { alert('음성 인식을 지원하지 않는 브라우저입니다.'); return; }
+      if (db.sleepMode) toggleSleepMode(false);
+      runtime.wakeWordMode = !runtime.wakeWordMode; runtime.awaitingWakeCommand = false;
+      const btn = document.getElementById('wake-btn');
+      if (runtime.wakeWordMode) { btn.classList.add('active'); speak('호출어 대기 켰습니다.', () => { try { recognition.start(); } catch (e) {} }); }
+      else { btn.classList.remove('active'); recognition.stop(); }
+      updateFooterStatus();
+    }
+    document.getElementById('core-wrapper').addEventListener('click', toggleMic);
+
+    function startTimer(minutes) {
+      cancelTimer(true);
+      runtime.timerEndTime = Date.now() + Math.round(minutes * 60 * 1000);
+      document.getElementById('timer-hud').classList.add('active');
+      function tick() {
+        const remain = runtime.timerEndTime - Date.now();
+        if (remain <= 0) {
+          cancelTimer(true);
+          const msg = `${minutes}분 타이머가 끝났습니다.`;
+          document.getElementById('ai-response').innerText = msg; speak(msg); return;
+        }
+        const totalSec = Math.ceil(remain / 1000);
+        document.getElementById('timer-display').textContent = `${String(Math.floor(totalSec / 60)).padStart(2, '0')}:${String(totalSec % 60).padStart(2, '0')}`;
       }
-      if (e.key === 'Tab' && !document.getElementById('screen-game').classList.contains('hidden')) {
-        e.preventDefault();
-        toggleOrgModal();
+      tick(); runtime.timerInterval = setInterval(tick, 500);
+      return `${minutes}분 타이머를 시작했습니다.`;
+    }
+    function cancelTimer(silent = false) {
+      if (runtime.timerInterval) { clearInterval(runtime.timerInterval); runtime.timerInterval = null; }
+      document.getElementById('timer-hud').classList.remove('active');
+      if (!silent) speak('타이머를 취소했습니다.');
+    }
+
+    function resolveTargetDate(queryText) {
+      const target = new Date();
+      if (queryText.includes('내일')) target.setDate(target.getDate() + 1);
+      else if (queryText.includes('모레')) target.setDate(target.getDate() + 2);
+      else {
+        const m = queryText.match(/(?:(\d{1,2})\s*월\s*)?(\d{1,2})\s*일/);
+        if (m) { if (m[1]) target.setMonth(Number(m[1]) - 1); target.setDate(Number(m[2])); }
       }
+      return target;
+    }
+
+    async function fetchOnbitMeal(queryText = '') {
+      const targetDate = resolveTargetDate(queryText);
+      const mm = String(targetDate.getMonth() + 1).padStart(2, '0');
+      const dd = String(targetDate.getDate()).padStart(2, '0');
+      const key = `${mm}-${dd}`;
+      const days = ['일', '월', '화', '수', '목', '금', '토'];
+      const dateDisplay = `${Number(mm)}월 ${Number(dd)}일(${days[targetDate.getDay()]})`;
+      if (ONBIT_MEAL_DB[key]) {
+        const info = ONBIT_MEAL_DB[key];
+        return `${dateDisplay} 온빛초 급식 (${info.kcal}): ${info.menu.join(', ')}입니다.`;
+      }
+      if (targetDate.getDay() === 0 || targetDate.getDay() === 6) return `${dateDisplay}은 주말이라 급식이 없습니다.`;
+      return `${dateDisplay} 급식 정보가 없습니다.`;
+    }
+
+    async function fetchKmaWeather() {
+      const coords = runtime.cachedCoords;
+      try {
+        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${coords.lat}&longitude=${coords.lon}&current=temperature_2m,relative_humidity_2m&timezone=Asia%2FSeoul`);
+        const data = await res.json();
+        return `${coords.label} 현재 기온 ${data.current.temperature_2m}도, 습도 ${data.current.relative_humidity_2m}퍼센트입니다.`;
+      } catch (e) {
+        return '날씨 정보를 불러오지 못했습니다.';
+      }
+    }
+
+    function getTimetableReport(queryText = '') {
+      const dayMap = { '월요일': 1, '화요일': 2, '수요일': 3, '목요일': 4, '금요일': 5 };
+      for (const [label, idx] of Object.entries(dayMap)) {
+        if (queryText.includes(label)) {
+          return `${label} 시간표는 ${db.timetable[idx]}입니다.`;
+        }
+      }
+      const target = resolveTargetDate(queryText);
+      const dayIdx = target.getDay();
+      const days = ['일', '월', '화', '수', '목', '금', '토'];
+      const label = queryText.includes('내일') ? '내일' : '오늘';
+      if (dayIdx === 0 || dayIdx === 6) return `${label}(${days[dayIdx]}요일)은 주말입니다.`;
+      return `${label}(${days[dayIdx]}요일) 시간표는 ${db.timetable[dayIdx]}입니다.`;
+    }
+
+    async function processCommand(rawText) {
+      const text = rawText.trim();
+      if (!text) return;
+      document.getElementById('user-transcript').textContent = `「${text}」`;
+
+      if (db.sleepMode) {
+        if (text.includes('깨어나') || text.includes('수면') || text.includes('해제') || text.includes('자비스')) toggleSleepMode(false);
+        return;
+      }
+
+      if (text.includes('신문') || text.includes('뉴스')) { openNewspaperUI(); speak('실시간 뉴스 신문을 열었습니다.'); return; }
+      if (text.includes('게임') || text.includes('퀴즈') || text.includes('스무고개') || text.includes('반응속도')) { openGameUI(); speak('게임 화면을 열었습니다.'); return; }
+      if (text.includes('수면모드') || text.includes('수면 모드')) { toggleSleepMode(true); return; }
+      if (text.includes('급식모드') || text.includes('급식 모드')) { await toggleMealMode(!text.includes('끄') && !text.includes('해제')); return; }
+      if (text.includes('기억해')) {
+        const saved = addMemory(text);
+        const msg = saved ? `"${saved}" 기억했습니다.` : '기억할 내용을 말씀해 주세요.';
+        document.getElementById('ai-response').innerText = msg; speak(msg); return;
+      }
+      if (text.includes('타이머')) {
+        const minMatch = text.match(/(\d+)\s*분/);
+        const msg = minMatch ? startTimer(Number(minMatch[1])) : startTimer(5);
+        document.getElementById('ai-response').innerText = msg; speak(msg); return;
+      }
+      if (text.includes('노래') || text.includes('음악') || text.includes('추천')) {
+        const songMsg = pickSongs(text);
+        document.getElementById('ai-response').innerText = songMsg; speak(songMsg); return;
+      }
+      if (text.includes('급식')) {
+        const mealMsg = await fetchOnbitMeal(text);
+        document.getElementById('ai-response').innerText = mealMsg; speak(mealMsg); return;
+      }
+      if (text.includes('날씨')) {
+        const weatherMsg = await fetchKmaWeather();
+        document.getElementById('ai-response').innerText = weatherMsg; speak(weatherMsg); return;
+      }
+      if (text.includes('시간표') || text.includes('준비물') || /월요일|화요일|수요일|목요일|금요일/.test(text)) {
+        const ttMsg = getTimetableReport(text);
+        document.getElementById('ai-response').innerText = ttMsg; speak(ttMsg); return;
+      }
+
+      const reply = await smartContextualAI(text);
+      document.getElementById('ai-response').innerText = reply;
+      speak(reply);
+    }
+
+    function handleQuickCommand(num) {
+      if (db.sleepMode && num !== 1) toggleSleepMode(false);
+      stopSpeaking(true);
+      switch (num) {
+        case 1: document.getElementById('cmd-input').focus(); break;
+        case 2: processCommand('오늘 급식 알려줘'); break;
+        case 3: processCommand('오늘 시간표 알려줘'); break;
+        case 4: processCommand('지금 듣기 좋은 노래 추천해줘'); break;
+      }
+    }
+
+    function sendChatInput() {
+      const input = document.getElementById('cmd-input');
+      const val = input.value; input.value = '';
+      if (!val.trim()) { input.focus(); return; }
+      processCommand(val);
+    }
+
+    document.getElementById('cmd-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); sendChatInput(); }
     });
 
-    document.addEventListener('keyup', (e) => {
-      const k = e.key.toLowerCase();
-      if (k === 'w' || e.key === 'ArrowUp') keys.w = false;
-      if (k === 's' || e.key === 'ArrowDown') keys.s = false;
-      if (k === 'a' || e.key === 'ArrowLeft') keys.a = false;
-      if (k === 'd' || e.key === 'ArrowRight') keys.d = false;
-    });
-
-    function animate3D() {
-      if (document.getElementById('screen-game').classList.contains('hidden')) return;
-      requestAnimationFrame(animate3D);
-
-      const speed = 0.25;
-      const forwardX = -Math.sin(yaw);
-      const forwardZ = -Math.cos(yaw);
-      const rightX = Math.cos(yaw);
-      const rightZ = -Math.sin(yaw);
-
-      const moveF = (keys.w || padKeys.w ? 1 : 0) - (keys.s || padKeys.s ? 1 : 0);
-      const moveR = (keys.d || padKeys.d ? 1 : 0) - (keys.a || padKeys.a ? 1 : 0);
-
-      playerPos.x += (forwardX * moveF + rightX * moveR) * speed;
-      playerPos.z += (forwardZ * moveF + rightZ * moveR) * speed;
-      playerPos.x = Math.max(-74, Math.min(74, playerPos.x));
-      playerPos.z = Math.max(-74, Math.min(74, playerPos.z));
-
-      camera.position.set(playerPos.x, playerPos.y, playerPos.z);
-      camera.rotation.order = 'YXZ';
-      camera.rotation.y = yaw;
-      camera.rotation.x = pitch;
-
-      // 사람형 AI 보행 애니메이션 + 방향 전환
-      aiHumanMeshes.forEach(item => {
-        item.data.x += Math.cos(item.data.dir) * 0.045;
-        item.data.z += Math.sin(item.data.dir) * 0.045;
-        item.data.walkPhase += 0.14;
-
-        if (Math.abs(item.data.x) > 66 || Math.abs(item.data.z) > 66 || Math.random() < 0.01) {
-          item.data.dir += (Math.random() - 0.5) * 1.9;
-        }
-
-        item.parts.root.position.set(item.data.x, 0, item.data.z);
-        // Three.js 모델 정면(+Z)을 이동 방향(cos(dir), sin(dir))에 맞춤
-        item.parts.root.rotation.y = Math.atan2(Math.cos(item.data.dir), Math.sin(item.data.dir));
-
-        const swing = Math.sin(item.data.walkPhase) * 0.55;
-        item.parts.leftLegPivot.rotation.x = swing;
-        item.parts.rightLegPivot.rotation.x = -swing;
-        item.parts.leftArmPivot.rotation.x = -swing * 0.75;
-        item.parts.rightArmPivot.rotation.x = swing * 0.75;
-      });
-
-      let foundZone = null;
-      for (const z of WORLD_ZONES) {
-        const dist = Math.hypot(playerPos.x - z.x, playerPos.z - z.z);
-        if (dist <= z.radius) {
-          foundZone = z;
-          break;
-        }
-      }
-      const nextZoneId = foundZone ? foundZone.id : 'plaza';
-      if (nextZoneId !== currentNearZone) {
-        currentNearZone = nextZoneId;
-        updateZoneBanner(foundZone);
-      }
-
-      renderer.render(scene, camera);
+    function greetUser() {
+      syncModeUI(); renderMemories();
+      if (db.sleepMode) { setCoreState('', 'SLEEPING'); document.getElementById('ai-response').innerText = '수면모드입니다.'; return; }
+      const greeting = `어서 오세요, ${db.userName} 님.`;
+      document.getElementById('ai-response').innerText = greeting;
+      addLog(`인증 완료: ${db.userName}`, 'ok'); speak(greeting);
     }
 
-    function updateZoneBanner(zone) {
-      const titleEl = document.getElementById('zone-title');
-      const descEl = document.getElementById('zone-desc');
-      const btnEl = document.getElementById('btn-zone-action');
+    function saveOnboarding() {
+      const nameInput = document.getElementById('onboarding-name').value.trim();
+      if (!nameInput) { alert('성함 또는 별명을 입력해 주세요.'); return; }
+      db.userName = nameInput; savePersistentDB(db);
+      document.getElementById('onboarding-modal').classList.add('hidden'); greetUser();
+    }
+    document.getElementById('onboarding-name').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveOnboarding(); });
 
-      if (!zone) {
-        titleEl.textContent = '📍 대한민국 중앙 태극 광장';
-        descEl.textContent = '왼쪽 패드로 이동하고 오른쪽 패드로 화면을 돌려 구역으로 가세요.';
-        btnEl.textContent = '현장 근무 (E)';
-        return;
-      }
-      titleEl.textContent = zone.name;
-      descEl.textContent = zone.desc;
-      if (zone.id === 'election_hall') btnEl.textContent = '🗳 선거 유세 (E)';
-      else if (zone.id === 'blue_house') btnEl.textContent = '🏛 청와대 집무실 (E)';
-      else if (zone.id === 'army_base') btnEl.textContent = '🪖 군사 훈련 (E)';
-      else btnEl.textContent = '💼 기업 결재 (E)';
+    function openSettings() {
+      document.getElementById('setting-username').value = db.userName;
+      document.getElementById('setting-persona-preset').value = db.personaPreset;
+      document.getElementById('setting-persona-prompt').value = db.personaPrompt;
+      document.getElementById('setting-voice-type').value = db.voiceType;
+      document.getElementById('setting-gemini-key').value = db.geminiKey;
+      document.getElementById('setting-openai-key').value = db.openaiKey;
+      document.getElementById('setting-kma-key').value = db.kmaKey;
+      for (let d = 1; d <= 5; d++) document.getElementById(`tt-${d}`).value = db.timetable[d] || '';
+      document.getElementById('settings-modal').classList.remove('hidden');
+    }
+    function closeSettings() { document.getElementById('settings-modal').classList.add('hidden'); }
+    function applyPersonaPreset() {
+      const preset = document.getElementById('setting-persona-preset').value;
+      if (PERSONA_PRESETS[preset]) document.getElementById('setting-persona-prompt').value = PERSONA_PRESETS[preset];
+    }
+    function saveSettings() {
+      const newName = document.getElementById('setting-username').value.trim();
+      if (newName) db.userName = newName;
+      db.personaPreset = document.getElementById('setting-persona-preset').value;
+      db.personaPrompt = document.getElementById('setting-persona-prompt').value.trim() || PERSONA_PRESETS.jarvis;
+      db.voiceType = document.getElementById('setting-voice-type').value;
+      db.geminiKey = document.getElementById('setting-gemini-key').value.trim();
+      db.openaiKey = document.getElementById('setting-openai-key').value.trim();
+      db.kmaKey = document.getElementById('setting-kma-key').value.trim();
+      for (let d = 1; d <= 5; d++) db.timetable[d] = document.getElementById(`tt-${d}`).value.trim();
+      savePersistentDB(db); syncModeUI(); closeSettings();
+      speak(`설정이 저장되었습니다, ${db.userName} 님.`);
     }
 
-    /*************************************************************************
-     * 5. 진급·승진, 상급자 T/O 경쟁, 선거, 대통령 타이쿤 핵심 로직
-     *************************************************************************/
-    function enter3DWorld() {
-      document.getElementById('screen-lobby').classList.add('hidden');
-      document.getElementById('screen-game').classList.remove('hidden');
-      EpicBgmEngine.setMood(state.track);
-      init3DScene();
-      updateGameHUD();
-      addLiveFeed(`🇰🇷 [${userProfile.name}]님이 대한민국에 접속했습니다.`);
-
-      if (gameLoopTimer) clearInterval(gameLoopTimer);
-      gameLoopTimer = setInterval(onGameSecondTick, 1000);
+    function exportBackupData() {
+      const jsonStr = JSON.stringify(db);
+      navigator.clipboard?.writeText(jsonStr).then(() => alert('백업 데이터가 복사되었습니다.')).catch(() => prompt('백업 코드:', jsonStr));
     }
-
-    function exitToLobby() {
-      saveProgress();
-      if (gameLoopTimer) clearInterval(gameLoopTimer);
-      if (document.pointerLockElement) document.exitPointerLock();
-      EpicBgmEngine.setMood('lobby');
-      document.getElementById('screen-game').classList.add('hidden');
-      document.getElementById('screen-lobby').classList.remove('hidden');
-      renderHallOfFame();
+    function importBackupData() {
+      const input = prompt('백업 JSON 코드를 붙여넣으세요:');
+      if (!input) return;
+      try { db = { ...DEFAULT_DB, ...JSON.parse(input) }; savePersistentDB(db); location.reload(); }
+      catch (e) { alert('올바른 백업 코드가 아닙니다.'); }
     }
-
-    function onGameSecondTick() {
-      state.playSeconds += 1;
-      const ranks = state.track === 'army' ? ARMY_RANKS : CORP_RANKS;
-      const curRank = ranks[state.rankIdx];
-
-      const baseRate = state.track === 'army' ? 2.2 : 2.8;
-      state.xp += baseRate;
-
-      if (state.playSeconds % 15 === 0) {
-        state.money += curRank.salary;
-        simulateAICareerShift();
-        saveProgress();
-      }
-
-      if (curRank.name === '대통령' && state.playSeconds % 10 === 0) {
-        const taxIncome = Math.round(1200 + state.nation.economy * 450);
-        state.nation.budget += taxIncome;
-      }
-
-      updateGameHUD();
-    }
-
-    function simulateAICareerShift() {
-      if (!state.aiCitizens.length) return;
-      const pick = state.aiCitizens[Math.floor(Math.random() * state.aiCitizens.length)];
-      const rList = pick.track === 'army' ? ARMY_RANKS : CORP_RANKS;
-
-      if (Math.random() < 0.65 && pick.rankIdx < rList.length - 3) {
-        pick.rankIdx += 1;
-        addLiveFeed(`[인사발령] AI ${pick.name}님이 ${rList[pick.rankIdx].name}(으)로 진급했습니다.`);
-      } else if (pick.rankIdx > 2) {
-        const oldTitle = rList[pick.rankIdx].name;
-        pick.rankIdx = Math.max(0, pick.rankIdx - 2);
-        addLiveFeed(`[T/O 공석] ${oldTitle} 자리의 AI ${pick.name}님이 퇴임해 정원이 비었습니다!`);
-      }
-    }
-
-    function getUpperTOStatus() {
-      const ranks = state.track === 'army' ? ARMY_RANKS : CORP_RANKS;
-      if (state.rankIdx >= ranks.length - 1) return { occupied: 1, max: 1, hasVacancy: false };
-      const nextRankIdx = state.rankIdx + 1;
-      const maxSlots = ranks[nextRankIdx].toMax;
-
-      const aiCount = state.aiCitizens.filter(a => a.track === state.track && a.rankIdx === nextRankIdx).length;
-      const friendCount = Object.values(state.remotePlayers || {}).filter(
-        p => p.track === state.track && p.rankIdx === nextRankIdx
-      ).length;
-
-      const occupied = aiCount + friendCount;
-      return { occupied, max: maxSlots, hasVacancy: occupied < maxSlots };
-    }
-
-    function triggerZoneAction() {
-      EpicBgmEngine.start(state.track);
-      const ranks = state.track === 'army' ? ARMY_RANKS : CORP_RANKS;
-      const curRank = ranks[state.rankIdx];
-
-      if (currentNearZone === 'blue_house') {
-        if (curRank.name !== '대통령') {
-          alert('청와대 집무실은 [대통령] 직위에 오른 플레이어만 이용할 수 있습니다!');
-          return;
-        }
-        openPresidentModal();
-        return;
-      }
-
-      if (currentNearZone === 'election_hall') {
-        if (state.track === 'corp' && curRank.election) {
-          openElectionModal();
-        } else {
-          state.xp += 18;
-          state.electionSupport = Math.min(95, state.electionSupport + 2);
-          addLiveFeed(`[여의도 정계 활동] 의정·정책 연구로 공적 +18, 지지율 +2% 상승!`);
-          updateGameHUD();
-        }
-        return;
-      }
-
-      const bonus = (state.track === 'army' && currentNearZone === 'army_base') ||
-                    (state.track === 'corp' && currentNearZone === 'corp_tower') ? 32 : 20;
-      state.xp += bonus;
-      state.money += 15;
-      addLiveFeed(`[실적 달성] 현장 근무 완료! 공적 +${bonus}, 수당 +15만원`);
-      updateGameHUD();
-    }
-
-    function attemptPromotion() {
-      const ranks = state.track === 'army' ? ARMY_RANKS : CORP_RANKS;
-      if (state.rankIdx >= ranks.length - 1) return;
-
-      const cur = ranks[state.rankIdx];
-      const next = ranks[state.rankIdx + 1];
-      const toInfo = getUpperTOStatus();
-
-      if (state.xp < cur.reqXp || state.playSeconds < cur.minSec) {
-        alert(`진급 요건이 아직 부족합니다.\n필요 공적: ${cur.reqXp} / 필요 누적시간: ${formatTime(cur.minSec)}`);
-        return;
-      }
-
-      if (state.track === 'corp' && next.election) {
-        openElectionModal();
-        return;
-      }
-
-      if (!toInfo.hasVacancy) {
-        if (Math.random() > 0.45) {
-          state.xp = Math.floor(cur.reqXp * 0.85);
-          addLiveFeed(`⚠️ [T/O 경쟁 탈락] 상위 ${next.name} 정원(${toInfo.occupied}/${toInfo.max})이 가득 차 보류되었습니다.`);
-          updateGameHUD();
-          return;
-        }
-        const rival = state.aiCitizens.find(a => a.track === state.track && a.rankIdx === state.rankIdx + 1);
-        if (rival) rival.rankIdx = Math.max(0, rival.rankIdx - 1);
-      }
-
-      promoteToNextRank();
-    }
-
-    function promoteToNextRank() {
-      const ranks = state.track === 'army' ? ARMY_RANKS : CORP_RANKS;
-      state.rankIdx += 1;
-      const newRank = ranks[state.rankIdx];
-      addLiveFeed(`🎉 [경축 진급] ${userProfile.name}님이 대한민국 [${newRank.name}](으)로 취임했습니다!`);
-      saveProgress();
-      updateGameHUD();
-
-      if (newRank.name === '대통령') {
-        EpicBgmEngine.setMood('president');
-        alert('🇰🇷 축하합니다! 대한민국 대통령에 취임하셨습니다!\n이제 청와대 집무실과 [대통령 국정 타이쿤]을 통해 대한민국을 직접 꾸릴 수 있습니다.');
-        openPresidentModal();
-      }
-    }
-
-    /*************************************************************************
-     * 6. 선거 유세 모달
-     *************************************************************************/
-    function openElectionModal() {
-      const next = CORP_RANKS[state.rankIdx + 1];
-      if (!next) return;
-      document.getElementById('election-title').textContent = `🗳 대한민국 [${next.name}] 선출 본선거`;
-      document.getElementById('election-desc').textContent =
-        `AI 유권자 40명과 접속 플레이어들의 표심을 확보해 과반(50.1%) 이상 득표하면 [${next.name}]에 당선됩니다.`;
-      updateElectionUI();
-      document.getElementById('election-modal').classList.remove('hidden');
-    }
-    function closeElectionModal() { document.getElementById('election-modal').classList.add('hidden'); }
-
-    function updateElectionUI() {
-      document.getElementById('election-support-pct').textContent = `${state.electionSupport.toFixed(1)}%`;
-      document.getElementById('election-support-bar').style.width = `${Math.min(100, state.electionSupport)}%`;
-    }
-
-    function boostElectionSupport(pct, cost) {
-      if (state.money < cost) return alert(`선거 자금이 부족합니다! (필요: ${cost.toLocaleString()}만원)`);
-      state.money -= cost;
-      state.electionSupport = Math.min(92, state.electionSupport + pct);
-      updateElectionUI();
-      updateGameHUD();
-    }
-
-    function castElectionVote() {
-      const swing = (Math.random() - 0.42) * 14;
-      const finalVote = Math.max(5, Math.min(98, state.electionSupport + swing));
-      closeElectionModal();
-
-      if (finalVote >= 50.1) {
-        state.electionSupport = 36;
-        addLiveFeed(`🗳 [선거 당선!] 최종 득표율 ${finalVote.toFixed(1)}%로 당선을 확정지었습니다!`);
-        promoteToNextRank();
-      } else {
-        state.xp = Math.floor(state.xp * 0.85);
-        addLiveFeed(`🗳 [낙선] 최종 득표율 ${finalVote.toFixed(1)}%로 과반에 미달했습니다. 유세 후 재도전하세요!`);
-        updateGameHUD();
-      }
-    }
-
-    /*************************************************************************
-     * 7. 대통령 국정 운영 & 3D 나라 꾸미기 타이쿤
-     *************************************************************************/
-    function openPresidentModal() {
-      EpicBgmEngine.setMood('president');
-      renderPresidentTycoon();
-      document.getElementById('president-modal').classList.remove('hidden');
-    }
-    function closePresidentModal() { document.getElementById('president-modal').classList.add('hidden'); }
-
-    function renderPresidentTycoon() {
-      document.getElementById('nat-budget').textContent = `${state.nation.budget.toLocaleString()}억`;
-      document.getElementById('nat-happy').textContent = `${Math.min(100, state.nation.happy)}%`;
-      document.getElementById('nat-defense').textContent = `${state.nation.defense}`;
-      document.getElementById('nat-economy').textContent = `+${state.nation.economy.toFixed(1)}%`;
-
-      document.getElementById('tycoon-buildings-grid').innerHTML = TYCOON_BUILDINGS.map(b => {
-        const isBuilt = (state.nation.builtIds || []).includes(b.id);
-        return `
-          <div class="rounded-2xl bg-slate-950/90 border ${isBuilt ? 'border-emerald-500/50' : 'border-white/10'} p-4 flex flex-col justify-between space-y-3">
-            <div>
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-black text-white">${b.name}</span>
-                <span class="text-[11px] font-mono-num text-amber-300">${b.cost.toLocaleString()}억</span>
-              </div>
-              <p class="text-[11px] text-slate-400 mt-1">
-                행복 +${b.happy}% · 경제 +${b.econ}% · 국방 +${b.def}
-              </p>
-            </div>
-            <button onclick="buildTycoonLandmark('${b.id}')" ${isBuilt ? 'disabled' : ''}
-              class="w-full py-2 rounded-xl text-xs font-black ${isBuilt ? 'bg-emerald-500/20 text-emerald-300' : 'btn-gold'}">
-              ${isBuilt ? '✅ 3D 대한민국에 완공됨' : '🏗 국책 건설 착공'}
-            </button>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function buildTycoonLandmark(id) {
-      const b = TYCOON_BUILDINGS.find(x => x.id === id);
-      if (!b || state.nation.builtIds.includes(id)) return;
-      if (state.nation.budget < b.cost) return alert('국고 예산이 부족합니다!');
-
-      state.nation.budget -= b.cost;
-      state.nation.happy = Math.min(100, state.nation.happy + b.happy);
-      state.nation.economy = +(state.nation.economy + b.econ).toFixed(1);
-      state.nation.defense += b.def;
-      state.nation.builtIds.push(id);
-
-      spawnTycoonLandmark3D(id);
-      addLiveFeed(`🏛 [대통령 국책사업] '${b.name}'이(가) 3D 대한민국 필드에 완공되었습니다!`);
-      saveProgress();
-      renderPresidentTycoon();
-    }
-
-    function enactPolicy(type) {
-      if (type === 'tax_cut') {
-        if (state.nation.budget < 8000) return alert('국고가 부족합니다.');
-        state.nation.budget -= 8000;
-        state.nation.happy = Math.min(100, state.nation.happy + 10);
-        state.nation.economy = +(state.nation.economy + 0.6).toFixed(1);
-        addLiveFeed('📜 [대통령령] 전 국민 민생 감세 정책이 공포되었습니다.');
-      } else if (type === 'defense_up') {
-        if (state.nation.budget < 10000) return alert('국고가 부족합니다.');
-        state.nation.budget -= 10000;
-        state.nation.defense += 15;
-        addLiveFeed('📜 [대통령령] 첨단 국방 전력 증강 명령이 집행되었습니다.');
-      } else if (type === 'tech_boom') {
-        if (state.nation.budget < 12000) return alert('국고가 부족합니다.');
-        state.nation.budget -= 12000;
-        state.nation.economy = +(state.nation.economy + 1.5).toFixed(1);
-        addLiveFeed('📜 [대통령령] K-반도체·AI 초격차 국가 투자가 시작되었습니다.');
-      }
-      saveProgress();
-      renderPresidentTycoon();
-    }
-
-    /*************************************************************************
-     * 8. HUD 및 조직도 UI 업데이트
-     *************************************************************************/
-    function updateGameHUD() {
-      const ranks = state.track === 'army' ? ARMY_RANKS : CORP_RANKS;
-      const cur = ranks[state.rankIdx];
-      const next = ranks[state.rankIdx + 1];
-
-      const trackBadge = document.getElementById('hud-track-badge');
-      trackBadge.textContent = state.track === 'army' ? '대한민국 육군' : '기업·정계';
-      trackBadge.className = state.track === 'army'
-        ? 'text-[11px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-black'
-        : 'text-[11px] px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 font-black';
-
-      document.getElementById('hud-rank-title').textContent = cur.name;
-      document.getElementById('hud-player-name').textContent = userProfile.name;
-      document.getElementById('hud-room-tag').textContent = activeRoomCode ? `ROOM ${activeRoomCode}` : 'SOLO · AI 40';
-      document.getElementById('hud-playtime').textContent = formatTime(state.playSeconds);
-      document.getElementById('hud-money').textContent = `${state.money.toLocaleString()}만원`;
-
-      const presBtn = document.getElementById('btn-president-tycoon');
-      if (cur.name === '대통령') presBtn.classList.remove('hidden');
-      else presBtn.classList.add('hidden');
-
-      const promoteBtn = document.getElementById('btn-promote-now');
-      if (!next) {
-        document.getElementById('hud-next-rank').textContent = '최고 통수권자 (대통령)';
-        document.getElementById('hud-xp-text').textContent = 'MAX';
-        document.getElementById('hud-xp-bar').style.width = '100%';
-        document.getElementById('hud-to-status').textContent = '국가 통치 중';
-        promoteBtn.classList.add('hidden');
-        return;
-      }
-
-      document.getElementById('hud-next-rank').textContent = `${next.name} (${formatTime(cur.minSec)})`;
-      document.getElementById('hud-xp-text').textContent = `${Math.floor(state.xp)} / ${cur.reqXp} 공적`;
-      document.getElementById('hud-xp-bar').style.width = `${Math.min(100, (state.xp / cur.reqXp) * 100)}%`;
-
-      const toInfo = getUpperTOStatus();
-      const toEl = document.getElementById('hud-to-status');
-      toEl.textContent = toInfo.hasVacancy ? `공석 (${toInfo.occupied}/${toInfo.max})` : `만석 (${toInfo.occupied}/${toInfo.max})`;
-      toEl.className = toInfo.hasVacancy ? 'font-mono-num font-bold text-emerald-400' : 'font-mono-num font-bold text-rose-400';
-
-      const ready = state.xp >= cur.reqXp && state.playSeconds >= cur.minSec;
-      if (ready) {
-        promoteBtn.classList.remove('hidden');
-        promoteBtn.textContent = (state.track === 'corp' && next.election) ? `🗳 ${next.name} 선거!` : `⭐ ${next.name} 진급!`;
-      } else {
-        promoteBtn.classList.add('hidden');
-      }
-    }
-
-    function toggleOrgModal() {
-      const modal = document.getElementById('org-modal');
-      if (!modal.classList.contains('hidden')) {
-        modal.classList.add('hidden');
-        return;
-      }
-      const myRanks = state.track === 'army' ? ARMY_RANKS : CORP_RANKS;
-      const allMembers = [
-        { name: userProfile.name + ' (나)', track: state.track, rankIdx: state.rankIdx, rankName: myRanks[state.rankIdx].name, isUser: true },
-        ...Object.values(state.remotePlayers || {}).map(p => ({
-          name: p.name + ' (친구)', track: p.track, rankIdx: p.rankIdx, rankName: p.rankName, isUser: true
-        })),
-        ...state.aiCitizens.map(a => {
-          const r = a.track === 'army' ? ARMY_RANKS : CORP_RANKS;
-          return { name: a.name, track: a.track, rankIdx: a.rankIdx, rankName: r[a.rankIdx].name, isUser: false };
-        })
-      ].sort((a, b) => b.rankIdx - a.rankIdx);
-
-      document.getElementById('org-list-container').innerHTML = allMembers.map(m => `
-        <div class="p-2.5 rounded-xl ${m.isUser ? 'bg-amber-500/20 border border-amber-400/50 text-amber-200 font-bold' : 'bg-slate-950/80 border border-white/5 text-slate-300'} flex items-center justify-between">
-          <div>
-            <span>${escapeHtml(m.name)}</span>
-            <span class="text-[10px] ml-1.5 px-1.5 py-0.5 rounded ${m.track === 'army' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-blue-500/20 text-blue-300'}">
-              ${m.track === 'army' ? '육군' : '기업·정계'}
-            </span>
-          </div>
-          <span class="font-bold text-white">${m.rankName}</span>
-        </div>
-      `).join('');
-
-      modal.classList.remove('hidden');
-    }
-
-    function addLiveFeed(msg) {
-      const box = document.getElementById('live-feed-box');
-      if (!box) return;
-      const div = document.createElement('div');
-      div.className = 'border-b border-white/5 pb-1 leading-snug';
-      div.textContent = msg;
-      box.prepend(div);
-      while (box.children.length > 25) box.removeChild(box.lastChild);
-    }
-
-    function formatTime(sec) {
-      const m = Math.floor(sec / 60);
-      const s = sec % 60;
-      return `${String(m).padStart(2, '0')}분 ${String(s).padStart(2, '0')}초`;
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
+    function resetSystem() {
+      stopSpeaking();
+      if (confirm('모두 초기화할까요?')) { localStorage.removeItem(MASTER_STORAGE_KEY); location.reload(); }
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      initFirebase();
-      updateLobbyUserUI();
-      renderHallOfFame();
+      addLog('자비스 v6.0 가동 완료', 'ok'); syncModeUI();
+      if (!db.userName) {
+        const welcomePrompt = '어서 오세요, 주인님. 성함을 알려주세요.';
+        document.getElementById('ai-response').innerText = welcomePrompt;
+        document.getElementById('onboarding-modal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('onboarding-name').focus(), 100);
+        speak(welcomePrompt);
+      } else { greetUser(); }
     });
   </script>
 </body>
