@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>J.A.R.V.I.S. OS v6.0 - Smart Context, Math & Live News</title>
+  <title>J.A.R.V.I.S. OS v7.0 - Fact Engine & World News HUD</title>
   <style>
     :root {
       --bg-color: #03070c;
@@ -227,7 +227,7 @@
       flex-direction: column;
       gap: 5px;
       z-index: 15;
-      width: 206px;
+      width: 212px;
       opacity: var(--hud-opacity);
     }
 
@@ -247,7 +247,7 @@
       border-right: 3px solid var(--primary);
       color: var(--text-main);
       padding: 7px 10px;
-      font-size: 0.77rem;
+      font-size: 0.76rem;
       text-align: left;
       cursor: pointer;
       border-radius: 4px;
@@ -289,8 +289,8 @@
 
     .core-wrapper {
       position: relative;
-      width: 192px;
-      height: 192px;
+      width: 184px;
+      height: 184px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -314,13 +314,13 @@
       box-shadow: 0 0 14px var(--primary-dim), inset 0 0 14px var(--primary-dim);
     }
 
-    .ring-outer { width: 154px; height: 154px; border-style: dashed; animation: spin-cw 20s linear infinite; }
-    .ring-mid { width: 120px; height: 120px; border: 3px dotted var(--primary); animation: spin-ccw 12s linear infinite; }
-    .ring-inner { width: 88px; height: 88px; border: 2px solid var(--primary); opacity: 0.8; animation: spin-cw 8s linear infinite; }
+    .ring-outer { width: 148px; height: 148px; border-style: dashed; animation: spin-cw 20s linear infinite; }
+    .ring-mid { width: 116px; height: 116px; border: 3px dotted var(--primary); animation: spin-ccw 12s linear infinite; }
+    .ring-inner { width: 84px; height: 84px; border: 2px solid var(--primary); opacity: 0.8; animation: spin-cw 8s linear infinite; }
 
     .core-center {
-      width: 50px;
-      height: 50px;
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
       background: radial-gradient(circle, #ffffff 0%, var(--primary) 48%, transparent 92%);
       box-shadow: 0 0 26px var(--primary), 0 0 48px var(--primary-glow);
@@ -356,20 +356,20 @@
       min-height: 17px;
       margin-bottom: 4px;
       text-align: center;
-      max-width: 620px;
+      max-width: 640px;
     }
 
     .ai-response-box {
-      max-width: 640px;
+      max-width: 660px;
       width: 100%;
-      max-height: 172px;
+      max-height: 184px;
       overflow-y: auto;
-      text-align: center;
-      font-size: 0.95rem;
+      text-align: left;
+      font-size: 0.93rem;
       line-height: 1.58;
       color: var(--text-main);
       padding: 10px 15px;
-      background: rgba(5, 16, 28, 0.76);
+      background: rgba(5, 16, 28, 0.78);
       border-top: 1px solid var(--primary-dim);
       border-bottom: 1px solid var(--primary-dim);
       border-radius: 6px;
@@ -387,7 +387,7 @@
     }
 
     .cmd-input {
-      width: 295px;
+      width: 300px;
       max-width: 54vw;
       background: rgba(6, 18, 30, 0.94);
       border: 1px solid var(--primary-dim);
@@ -461,7 +461,7 @@
       color: #16181d;
       border: 3px double #16181d;
       border-radius: 4px;
-      max-width: 720px;
+      max-width: 760px;
       font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', serif;
     }
 
@@ -538,12 +538,12 @@
       }
       .quick-menu-title { grid-column: span 2; text-align: left; }
       .quick-btn { padding: 6px 9px; font-size: 0.73rem; }
-      .core-wrapper { width: 130px; height: 130px; margin-bottom: 3px; }
-      .ring-outer { width: 110px; height: 110px; }
-      .ring-mid { width: 86px; height: 86px; }
-      .ring-inner { width: 62px; height: 62px; }
-      .core-center { width: 35px; height: 35px; }
-      .ai-response-box { max-height: 112px; font-size: 0.85rem; }
+      .core-wrapper { width: 126px; height: 126px; margin-bottom: 3px; }
+      .ring-outer { width: 106px; height: 106px; }
+      .ring-mid { width: 82px; height: 82px; }
+      .ring-inner { width: 58px; height: 58px; }
+      .core-center { width: 34px; height: 34px; }
+      .ai-response-box { max-height: 120px; font-size: 0.85rem; }
       .paper-grid { grid-template-columns: 1fr; }
     }
   </style>
@@ -556,7 +556,7 @@
       <div class="mode-pills">
         <span class="mode-pill active" id="pill-active-mode">MODE: ACTIVE</span>
         <span class="mode-pill" id="pill-protocol">PROTO: STANDARD</span>
-        <span class="mode-pill active" id="pill-engine">AI: v6.0 CONTEXT</span>
+        <span class="mode-pill active" id="pill-engine">AI: v7.0 FACT-ENGINE</span>
       </div>
     </div>
 
@@ -575,7 +575,7 @@
   <main>
     <div class="left-hud">
       <div class="hud-card">
-        <div class="hud-card-title"><span>ACTIVITY LOG</span><span>v6.0</span></div>
+        <div class="hud-card-title"><span>ACTIVITY LOG</span><span>v7.0</span></div>
         <div class="activity-log-list" id="activity-log"></div>
       </div>
 
@@ -591,7 +591,7 @@
     </div>
 
     <div class="core-wrapper" id="core-wrapper" title="클릭하여 음성 인식 시작/중지">
-      <canvas id="visualizer-canvas" width="192" height="192"></canvas>
+      <canvas id="visualizer-canvas" width="184" height="184"></canvas>
       <div class="ring ring-outer"></div>
       <div class="ring ring-mid"></div>
       <div class="ring ring-inner"></div>
@@ -600,7 +600,7 @@
 
     <div class="status-label" id="status-label">READY</div>
     <div class="user-transcript" id="user-transcript"></div>
-    <div class="ai-response-box" id="ai-response">자비스 v6.0 준비 완료. 단어 뜻, 고3 수학, 시간표, 실시간 뉴스까지 바로 물어보세요!</div>
+    <div class="ai-response-box" id="ai-response">자비스 v7.0 준비 완료. 국제관계, 역사, 과학, 고3 수학, 실시간 국내·해외 뉴스까지 팩트로 바로 답합니다.</div>
 
     <aside class="quick-menu" aria-label="빠른 명령 및 UI 선택">
       <div class="quick-menu-title">QUICK COMMANDS</div>
@@ -619,8 +619,8 @@
 
       <div class="quick-menu-title">UI & MODES</div>
       <button class="quick-btn" onclick="openNewspaperUI()">
-        <span><span class="num">N1.</span> 신문 UI (실시간뉴스)</span>
-        <span class="mode-tag">LIVE</span>
+        <span><span class="num">N1.</span> 신문 (국내+해외)</span>
+        <span class="mode-tag">WORLD</span>
       </button>
       <button class="quick-btn" onclick="openGameUI()">
         <span><span class="num">G1.</span> 게임 UI</span>
@@ -642,7 +642,7 @@
       type="text"
       id="cmd-input"
       class="cmd-input"
-      placeholder="예: 사랑 뜻이 뭐야 / 미분 x^3 / sin(30) / 동전 던지기"
+      placeholder="예: 중국과 독일의 관계 / 사랑 뜻 / 미분 x^3 / 운세"
       autocomplete="off"
     />
     <button class="hud-btn active" type="button" onclick="sendChatInput()">전송</button>
@@ -654,7 +654,7 @@
   </div>
 
   <footer>
-    <div id="footer-left">LINK: <span class="status-online">CONTEXT v6.0</span> | LIVE NEWS & HS-MATH</div>
+    <div id="footer-left">LINK: <span class="status-online">FACT v7.0</span> | KOR+WORLD NEWS</div>
     <div id="mic-status">MIC: OFF | WAKE: OFF</div>
     <div id="uptime-display">UPTIME 00:00:00</div>
   </footer>
@@ -699,7 +699,7 @@
   <!-- 설정 모달 -->
   <div class="modal-backdrop hidden" id="settings-modal">
     <div class="modal-card">
-      <h2>J.A.R.V.I.S. OS v6.0 SETTINGS</h2>
+      <h2>J.A.R.V.I.S. OS v7.0 SETTINGS</h2>
       <div class="form-group">
         <label for="setting-username">사용자 이름 / 별명</label>
         <input type="text" id="setting-username" />
@@ -709,7 +709,7 @@
         <select id="setting-persona-preset" onchange="applyPersonaPreset()">
           <option value="jarvis">자비스 집사 모드 (정중하고 세련된 AI 비서)</option>
           <option value="friend">친근한 친구 모드 (다정하고 유쾌한 반말 대화)</option>
-          <option value="tactical">냉철한 브리핑 모드 (핵심만 깔끔하게)</option>
+          <option value="tactical">냉철한 브리핑 모드 (팩트만 깔끔하게)</option>
           <option value="custom">직접 입력</option>
         </select>
       </div>
@@ -738,7 +738,7 @@
       </div>
       <div class="form-group">
         <label for="setting-gemini-key">선택: Gemini API Key</label>
-        <input type="password" id="setting-gemini-key" placeholder="없어도 자체 지식·백과 엔진이 즉시 대답합니다" />
+        <input type="password" id="setting-gemini-key" placeholder="없어도 팩트 사전·백과 엔진이 즉시 대답합니다" />
       </div>
       <div class="form-group">
         <label for="setting-openai-key">선택: OpenAI API Key (고품질 성우 음성)</label>
@@ -767,9 +767,9 @@
     const MASTER_STORAGE_KEY = 'jarvis_os_core_v1';
 
     const PERSONA_PRESETS = {
-      jarvis: '정중하고 세련된 자비스 AI 비서 말투',
-      friend: '다정하고 유쾌한 친구 반말 말투',
-      tactical: '핵심만 깔끔하게 보고하는 말투'
+      jarvis: '팩트 중심으로 정중하고 명확하게 답변',
+      friend: '다정하고 유쾌한 친구 반말 팩트 답변',
+      tactical: '핵심 팩트만 간결하게 보고'
     };
 
     const CONFIRMED_TIMETABLE = {
@@ -781,7 +781,7 @@
     };
 
     const DEFAULT_DB = {
-      schemaVersion: 6,
+      schemaVersion: 7,
       userName: '',
       personaPreset: 'jarvis',
       personaPrompt: PERSONA_PRESETS.jarvis,
@@ -793,6 +793,7 @@
       openaiKey: '',
       kmaKey: '',
       gameScore: 0,
+      dday: null,
       memories: [],
       timetable: { ...CONFIRMED_TIMETABLE }
     };
@@ -807,14 +808,13 @@
             ...parsed,
             memories: Array.isArray(parsed.memories) ? parsed.memories : []
           };
-          // v6 이전 스키마면 요청하신 확정 시간표로 자동 동기화
           if (!parsed.schemaVersion || parsed.schemaVersion < 6) {
             merged.timetable = { ...CONFIRMED_TIMETABLE };
-            merged.schemaVersion = 6;
-            localStorage.setItem(MASTER_STORAGE_KEY, JSON.stringify(merged));
           } else {
             merged.timetable = { ...CONFIRMED_TIMETABLE, ...(parsed.timetable || {}) };
           }
+          merged.schemaVersion = 7;
+          localStorage.setItem(MASTER_STORAGE_KEY, JSON.stringify(merged));
           return merged;
         }
       } catch (e) {}
@@ -880,35 +880,19 @@
     }
 
     /* =========================================================
-       2. 통합 사전 (국어·영어·한국사·과학·상식) + 위키백과 실시간 조회
+       팩트 사전 & 국제관계/역사/과학 팩트 DB
     ========================================================= */
-    const KNOWLEDGE_DICT = {
-      '사랑': { en: 'love', def: '어떤 사람이나 존재를 몹시 아끼고 귀중히 여기는 마음이나 감정입니다.' },
-      '행복': { en: 'happiness', def: '생활에서 충분한 만족과 기쁨을 느끼어 흐뭇한 상태입니다.' },
-      '우정': { en: 'friendship', def: '친구 사이의 정이나 깊은 신뢰 관계입니다.' },
-      '희망': { en: 'hope', def: '앞일에 대하여 어떤 기대를 가지고 바라는 마음입니다.' },
-      '용기': { en: 'courage / brave', def: '씩씩하고 겁이 없는 기운이나 옳은 일을 밀고 나가는 힘입니다.' },
-      '자유': { en: 'freedom', def: '남에게 구속받지 않고 자기 마음대로 행동하거나 선택할 수 있는 상태입니다.' },
-      '정의': { en: 'justice', def: '진리에 맞는 올바른 도리, 또는 사회를 구성하는 공정한 원칙입니다.' },
-      '평화': { en: 'peace', def: '전쟁이나 갈등 없이 평온하고 화목한 상태입니다.' },
-      '지식': { en: 'knowledge', def: '배움이나 실천을 통해 알게 된 명확한 인식이나 정보입니다.' },
-      '미래': { en: 'future', def: '앞으로 올 시간이나 장래입니다.' },
-      '꿈': { en: 'dream', def: '잠자는 동안 꾸는 환상, 또는 앞으로 실현하고 싶은 희망이나 이상입니다.' },
-      '시간': { en: 'time', def: '과거에서 현재를 거쳐 미래로 이어지는 흐름이나 시각의 간격입니다.' },
-      '고조선': { en: 'Gojoseon', def: '단군왕검이 건국한 우리나라 최초의 국가로 홍익인간 이념과 8조법이 전해집니다.' },
-      '광개토대왕': { en: 'King Gwanggaeto', def: '고구려 19대 왕으로 만주와 한반도 북부 일대로 영토를 크게 넓히고 연호 영락을 사용했습니다.' },
-      '훈민정음': { en: 'Hunminjeongeum', def: '1443년 세종대왕이 창제하고 1446년 반포한 백성을 가르치는 바른 소리 문자입니다.' },
-      '세종대왕': { en: 'King Sejong', def: '조선 4대 왕으로 훈민정음 창제, 측우기·앙부일구 발명, 4군 6진 개척을 이끌었습니다.' },
-      '이순신': { en: 'Admiral Yi Sun-sin', def: '임진왜란 때 옥포·한산도·명량·노량 해전에서 승리한 조선 수군의 명장입니다.' },
-      '거북선': { en: 'Turtle Ship', def: '임진왜란 때 이순신 장군 등이 운용한 조선 수군의 돌격용 철갑선입니다.' },
-      '임진왜란': { en: 'Imjin War', def: '1592년 일본의 침략으로 시작되어 1598년까지 이어진 7년 전쟁입니다.' },
-      '정약용': { en: 'Jeong Yak-yong', def: '조선 후기 실학자로 목민심서·경세유표를 저술하고 수원 화성 축조에 거중기를 설계했습니다.' },
-      '동학농민운동': { en: 'Donghak Peasant Revolution', def: '1894년 전봉준 등을 중심으로 반봉건·반외세를 내세우며 일어난 농민 항쟁입니다.' },
-      '3·1운동': { en: 'March 1st Movement', def: '1919년 3월 1일 일제의 식민 통치에 맞서 전 민족이 독립을 외친 만세 운동입니다.' },
-      '미분': { en: 'differentiation', def: '함수의 순간변화율(접선의 기울기)을 구하는 고등학교 수학의 핵심 연산입니다.' },
-      '적분': { en: 'integration', def: '미분의 역연산으로, 곡선 아래의 넓이나 누적량을 구하는 수학 연산입니다.' },
-      '광합성': { en: 'photosynthesis', def: '식물이 빛에너지를 이용해 이산화탄소와 물로 양분(포도당)과 산소를 만드는 과정입니다.' },
-      '중력': { en: 'gravity', def: '질량을 가진 물체가 서로 끌어당기는 힘입니다.' }
+    const FACT_PRECISE_DB = {
+      '중국과 독일의 관계': '독일과 중화인민공화국은 1972년 수교했습니다. 독일과 유럽연합(EU)은 중국을 협력 파트너이자 경쟁자, 체제적 경쟁자로 규정하며, 대규모 양자 무역과 자동차·기계·화학·배터리 분야 교류를 이어가는 동시에 공급망 의존도 축소(디리스킹)와 지정학·안보 사안을 병행 관리하고 있습니다.',
+      '사랑': '사랑은 영어로 love이며, 어떤 대상이나 사람을 깊이 아끼고 소중히 여기는 감정과 태도를 뜻합니다.',
+      '행복': '행복은 영어로 happiness이며, 일상에서 만족감과 즐거움을 느끼는 심리적 상태를 뜻합니다.',
+      '훈민정음': '훈민정음은 1443년 세종대왕이 창제하고 1446년 반포한 한국 고유 문자 체계입니다.',
+      '세종대왕': '세종대왕은 조선 제4대 국왕으로 훈민정음 창제, 측우기·앙부일구 발명, 4군 6진 개척 등의 업적을 남겼습니다.',
+      '이순신': '이순신은 조선 중기의 무신으로 임진왜란 당시 옥포·한산도·명량·노량 해전에서 승리한 수군 지휘관입니다.',
+      '광합성': '광합성은 식물·조류 등이 빛에너지를 이용해 이산화탄소와 물로부터 포도당과 산소를 합성하는 과정입니다.',
+      '중력': '중력은 질량을 가진 물체 사이에 작용하는 인력으로, 행성 궤도 운동과 지구상 낙하 현상의 원인입니다.',
+      '미분': '미분은 함수의 순간변화율(접선의 기울기)을 구하는 연산으로, 다항함수 x^n의 도함수는 nx^(n-1)입니다.',
+      '적분': '적분은 미분의 역연산으로 곡선 아래 넓이나 누적량을 구하며, x^n의 부정적분은 (1/(n+1))x^(n+1)+C입니다.'
     };
 
     const ENGLISH_TO_KO = {
@@ -928,38 +912,46 @@
       'strategy': '전략',
       'silent': '조용한, 침묵의',
       'energy': '에너지, 활력',
-      'dream': '꿈, 꿈꾸다',
-      'hope': '희망',
-      'freedom': '자유',
-      'peace': '평화',
-      'science': '과학',
-      'history': '역사',
-      'mathematics': '수학'
+      'diplomacy': '외교',
+      'trade': '무역',
+      'economy': '경제'
     };
 
-    async function fetchWikipediaSummary(topic) {
+    async function fetchWikiSummaryByLang(query, lang = 'ko') {
       try {
-        const cleanTopic = topic.replace(/[?？!！]/g, '').trim();
-        if (!cleanTopic || cleanTopic.length > 30) return null;
-        const url = `https://ko.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(cleanTopic)}`;
+        const clean = query.replace(/[?？!！.]/g, '').trim();
+        if (!clean || clean.length > 50) return null;
+        const url = `https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(clean)}`;
         const res = await fetch(url);
         if (!res.ok) return null;
         const data = await res.json();
-        if (data.extract) {
-          const firstTwo = data.extract.split('. ').slice(0, 2).join('. ');
-          return firstTwo.endsWith('.') ? firstTwo : `${firstTwo}.`;
+        if (data.extract && data.type !== 'disambiguation') {
+          const sentences = data.extract.split('. ').slice(0, 2).join('. ');
+          return sentences.endsWith('.') ? sentences : `${sentences}.`;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    async function searchWikiTitle(query, lang = 'ko') {
+      try {
+        const url = `https://${lang}.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(query)}&limit=1&namespace=0&format=json&origin=*`;
+        const res = await fetch(url);
+        if (!res.ok) return null;
+        const arr = await res.json();
+        if (Array.isArray(arr[1]) && arr[1][0]) {
+          return await fetchWikiSummaryByLang(arr[1][0], lang);
         }
       } catch (e) {}
       return null;
     }
 
     /* =========================================================
-       3. 초등~고3 수학 연산 & 미분/적분/삼각함수/로그 해석기
+       초등~고3 수학 연산 & 미분/적분/삼각함수/로그 해석기
     ========================================================= */
     function solveAdvancedMath(rawText) {
       const text = rawText.trim();
 
-      // 1) 다항식 미분: "미분 x^3", "x^4 미분해줘", "3x^2 미분"
       const diffMatch = text.match(/(?:미분\s*)?([+-]?\d*)\s*x\s*\^\s*(\d+)(?:\s*미분)?/i);
       if (text.includes('미분') && diffMatch) {
         const coeff = diffMatch[1] === '' || diffMatch[1] === '+' ? 1 : diffMatch[1] === '-' ? -1 : Number(diffMatch[1]);
@@ -967,20 +959,18 @@
         const newCoeff = coeff * power;
         const newPower = power - 1;
         const ansStr = newPower === 0 ? `${newCoeff}` : newPower === 1 ? `${newCoeff}x` : `${newCoeff}x^${newPower}`;
-        return `${coeff === 1 ? '' : coeff}x^${power}를 미분하면 ${ansStr}입니다.`;
+        return `${coeff === 1 ? '' : coeff}x^${power}의 도함수는 ${ansStr}입니다.`;
       }
 
-      // 2) 다항식 부정적분: "적분 x^2", "3x^2 적분"
       const intMatch = text.match(/(?:적분\s*)?([+-]?\d*)\s*x\s*\^\s*(\d+)(?:\s*적분)?/i);
       if (text.includes('적분') && intMatch) {
         const coeff = intMatch[1] === '' || intMatch[1] === '+' ? 1 : intMatch[1] === '-' ? -1 : Number(intMatch[1]);
         const power = Number(intMatch[2]);
         const newPower = power + 1;
         const frac = coeff % newPower === 0 ? `${coeff / newPower}` : `(${coeff}/${newPower})`;
-        return `${coeff === 1 ? '' : coeff}x^${power}를 적분하면 ${frac}x^${newPower} + C입니다.`;
+        return `${coeff === 1 ? '' : coeff}x^${power}의 부정적분은 ${frac}x^${newPower} + C입니다.`;
       }
 
-      // 3) 고등학교 수학 함수 및 일반 수식 (sin, cos, tan, log, ln, sqrt, ^, pi, e)
       let expr = text
         .replace(/계산해\s*(줘|봐)?|얼마야\??|값은\??|풀어줘/g, '')
         .replace(/×|x/gi, '*')
@@ -1011,133 +1001,150 @@
       return null;
     }
 
-    /* =========================================================
-       4. 문맥 파악 & 전방위 지식 응답 엔진
-    ========================================================= */
     function extractCoreTopic(rawText) {
-      // "사랑에 뜻이 뭐야?", "사랑의 뜻은?", "사랑이란 뭐야?", "사랑 찾아줘", "사랑 알려줘" 등에서 핵심 단어만 정밀 추출
       return rawText
         .replace(/[?？!！.]/g, '')
-        .replace(/(?:의|에|은|는|이|가)?\s*(?:뜻|의미|정의)\s*(?:이|가|은|는)?\s*(?:뭐야|뭔가요|무엇인가요|알려줘|찾아줘|설명해줘)?$/g, '')
+        .replace(/(?:의|에|은|는|이|가)?\s*(?:뜻|의미|정의|관계|역사|이유|원인)\s*(?:이|가|은|는)?\s*(?:뭐야|뭔가요|무엇인가요|알려줘|찾아줘|설명해줘)?$/g, '')
         .replace(/(?:이란|란|이\s*뭐야|가\s*뭐야|은\s*뭐야|는\s*뭐야|찾아줘|알려줘|설명해줘|검색해줘)$/g, '')
         .trim();
     }
 
-    async function smartContextualAI(rawText) {
+    function updateDDayFromText(text) {
+      const m = text.match(/(.+?)\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일\s*디데이/);
+      if (!m) return null;
+      const title = m[1].trim();
+      const month = Number(m[2]);
+      const day = Number(m[3]);
+      const now = new Date();
+      let year = now.getFullYear();
+      const target = new Date(year, month - 1, day);
+      const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      if (target < todayMid) year += 1;
+      const finalTarget = new Date(year, month - 1, day);
+      const diffDays = Math.round((finalTarget - todayMid) / 86400000);
+      db.dday = { title, month, day, year };
+      savePersistentDB(db);
+      return `${title} (${month}/${day}) 디데이가 등록되었습니다. 남은 일수는 ${diffDays === 0 ? 'D-Day' : diffDays > 0 ? `D-${diffDays}` : `D+${Math.abs(diffDays)}`}입니다.`;
+    }
+
+    function getDDayStatusText() {
+      if (!db.dday) return '등록된 디데이가 없습니다.';
+      const now = new Date();
+      const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const targetMid = new Date(db.dday.year, db.dday.month - 1, db.dday.day);
+      const diff = Math.round((targetMid - todayMid) / 86400000);
+      const label = diff === 0 ? 'D-Day' : diff > 0 ? `D-${diff}` : `D+${Math.abs(diff)}`;
+      return `${db.dday.title} (${db.dday.month}/${db.dday.day}): ${label}`;
+    }
+
+    async function factUniversalEngine(rawText) {
       const text = rawText.trim();
       const lower = text.toLowerCase();
 
-      // 1) 초~고3 수학
+      const ddayRes = updateDDayFromText(text);
+      if (ddayRes) return ddayRes;
+      if (text.includes('디데이')) return getDDayStatusText();
+
       const mathAns = solveAdvancedMath(text);
       if (mathAns) return mathAns;
 
-      // 2) 웃음 / 감탄사
       if (/^(히히|헤헤|하하|호호|ㅋ+|ㅎ+|와+|오+|우와|대박|헐|굿|좋아|응|네|예)+[!~?]*$/i.test(text)) {
-        if (/히히|헤헤|하하|호호|ㅋ+|ㅎ+/.test(text)) return `${text}! 기분 좋은 일 있으신가요?`;
-        return `네, ${text}!`;
+        return `${text}!`;
       }
 
-      // 3) 재미 기능 명령 (동전, 주사위, 운세, 아재개그)
-      if (text.includes('동전')) {
-        return `동전을 던졌습니다! 결과는 [${Math.random() < 0.5 ? '앞면' : '뒷면'}]입니다.`;
-      }
-      if (text.includes('주사위')) {
-        return `주사위를 굴렸습니다! 나온 숫자는 [${Math.floor(Math.random() * 6) + 1}]입니다.`;
-      }
+      if (text.includes('동전')) return `동전 결과: ${Math.random() < 0.5 ? '앞면' : '뒷면'}.`;
+      if (text.includes('주사위')) return `주사위 결과: ${Math.floor(Math.random() * 6) + 1}.`;
       if (text.includes('운세')) {
-        const fortunes = [
-          '오늘은 집중력이 최고조에 달하는 날입니다! 퀴즈나 공부 모두 술술 풀릴 거예요.',
-          '예상치 못한 기분 좋은 소식이 찾아오는 하루입니다.',
-          '차분하게 한 걸음씩 나아가면 큰 성취를 얻는 날입니다.'
+        const list = [
+          '집중력이 높아 학습과 문제 풀이에 유리한 날입니다.',
+          '계획한 일을 차분히 실행하면 좋은 결과가 따르는 날입니다.',
+          '새로운 정보를 접하고 기록하기에 좋은 날입니다.'
         ];
-        return `오늘의 운세: ${fortunes[new Date().getDate() % fortunes.length]}`;
+        return list[new Date().getDate() % list.length];
       }
       if (text.includes('아재개그') || text.includes('개그') || text.includes('농담')) {
         const jokes = [
-          '왕이 넘어지면 뭘까요? 정답은 킹콩입니다!',
-          '세상에서 가장 지루한 중학교는? 로딩중입니다!',
-          '바나나가 웃으면 뭘까요? 바나나킥입니다!'
+          '왕이 넘어지면 킹콩입니다.',
+          '바나나가 웃으면 바나나킥입니다.',
+          '세상에서 가장 추운 바다는 베링해입니다.'
         ];
         return jokes[Math.floor(Math.random() * jokes.length)];
       }
 
-      // 4) 핵심 주제어 추출 후 사전 및 백과사전 문맥 파악
+      // 중국-독일 관계 등 명시적 팩트 매칭
+      if ((text.includes('중국') && text.includes('독일')) || FACT_PRECISE_DB[text]) {
+        return FACT_PRECISE_DB['중국과 독일의 관계'] || FACT_PRECISE_DB[text];
+      }
+
       const topic = extractCoreTopic(text);
       const topicLower = topic.toLowerCase();
 
       if (ENGLISH_TO_KO[topicLower]) {
-        return `${topicLower}는 영어로 "${ENGLISH_TO_KO[topicLower]}"이라는 뜻입니다.`;
+        return `${topicLower}는 한국어로 "${ENGLISH_TO_KO[topicLower]}"을 뜻합니다.`;
+      }
+      if (FACT_PRECISE_DB[topic]) {
+        return FACT_PRECISE_DB[topic];
       }
 
-      if (KNOWLEDGE_DICT[topic]) {
-        const entry = KNOWLEDGE_DICT[topic];
-        return `${topic}은(는) 영어로 ${entry.en}이며, ${entry.def}`;
-      }
-
-      // 문장 안에 사전 키워드가 포함된 경우
-      for (const [k, entry] of Object.entries(KNOWLEDGE_DICT)) {
-        if (topic === k || text.startsWith(`${k} `) || text.startsWith(`${k}에`) || text.startsWith(`${k}의`) || text.startsWith(`${k}이`) || text.startsWith(`${k}은`) || text.startsWith(`${k}는`)) {
-          return `${k}은(는) 영어로 ${entry.en}이며, ${entry.def}`;
-        }
-      }
-
-      // 5) 일상 대화
-      if (text === '사랑해' || text.includes('사랑해') || text.includes('좋아해')) {
-        return `저도 ${db.userName} 님을 진심으로 좋아해요!`;
-      }
-      if (text.includes('심심') || text.includes('놀아')) {
-        return `게임 UI에서 반응속도 테스트나 105문제 퀴즈, 동전 던지기 한 판 하실까요?`;
-      }
-      if (text.includes('배고파')) {
-        return `맛있는 치즈불닭이나 떡볶이 어떠신가요? 오늘 급식도 바로 확인해 드릴 수 있어요.`;
-      }
-      if (text.includes('힘들') || text.includes('피곤') || text.includes('졸려')) {
-        return `오늘도 수고 많으셨어요, ${db.userName} 님. 잠시 쉬어가세요.`;
-      }
-      if (text.includes('안녕') || text.includes('하이') || text.includes('반가워')) {
-        return `안녕하세요, ${db.userName} 님!`;
-      }
-      if (text.includes('누구')) {
-        return `저는 ${db.userName} 님의 지능형 AI 비서 자비스입니다.`;
-      }
       if (text.includes('몇 시') || text.includes('시간')) {
         const now = new Date();
-        return `지금 ${now.getHours()}시 ${now.getMinutes()}분이에요.`;
+        return `현재 시각은 ${now.getHours()}시 ${now.getMinutes()}분입니다.`;
       }
       if (text.includes('며칠') || text.includes('날짜')) {
         const now = new Date();
         const days = ['일', '월', '화', '수', '목', '금', '토'];
-        return `오늘은 ${now.getMonth() + 1}월 ${now.getDate()}일 ${days[now.getDay()]}요일입니다.`;
+        return `오늘은 ${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 ${days[now.getDay()]}요일입니다.`;
       }
-      if (text.includes('고마워') || text.includes('땡큐')) {
-        return `언제든 말씀하세요!`;
+      if (text.includes('사랑해') || text.includes('좋아해')) {
+        return `호감 표현에 감사드립니다, ${db.userName} 님.`;
       }
-
-      // 6) 사전에 없는 모든 개념/단어 -> 위키백과 한국어 요약 API 실시간 조회
-      if (topic.length >= 1) {
-        const wikiSummary = await fetchWikipediaSummary(topic);
-        if (wikiSummary) {
-          return `${topic}: ${wikiSummary}`;
-        }
+      if (text.includes('안녕') || text.includes('하이') || text.includes('반가워')) {
+        return `안녕하세요, ${db.userName} 님. 팩트 엔진이 작동 중입니다.`;
       }
 
-      return `"${text}"에 대해 이해했습니다, ${db.userName} 님. 더 구체적인 질문이나 단어를 말씀해 주시면 바로 설명해 드릴게요.`;
+      // 위키백과 한국어 요약 -> 제목 검색 -> 영문 위키백과 순차 조회
+      const searchQuery = (text.includes('관계') && !topic.includes('관계')) ? `${topic} 관계` : topic;
+      const koSummary = await fetchWikiSummaryByLang(searchQuery, 'ko') || await searchWikiTitle(searchQuery, 'ko');
+      if (koSummary) return koSummary;
+
+      const enSummary = await fetchWikiSummaryByLang(searchQuery, 'en') || await searchWikiTitle(searchQuery, 'en');
+      if (enSummary) return enSummary;
+
+      return `"${text}"에 대한 공개 백과 요약 항목을 찾지 못했습니다. 핵심 키워드를 더 구체적으로 입력해 주세요.`;
     }
 
     /* =========================================================
-       5. 신문 UI (대한민국 실시간 뉴스 + 급식 + 시간표 + 메모)
+       신문 UI: 대한민국 실시간 뉴스 + 해외 실시간 뉴스 동시 표시
     ========================================================= */
-    async function fetchKoreaLiveNews() {
-      try {
-        const rssUrl = 'https://news.google.com/rss?hl=ko&gl=KR&ceid=KR:ko';
-        const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
-        const res = await fetch(apiUrl);
-        if (!res.ok) return null;
-        const data = await res.json();
-        if (data.status === 'ok' && Array.isArray(data.items) && data.items.length > 0) {
-          return data.items.slice(0, 6);
-        }
-      } catch (e) {}
+    async function fetchRssItems(rssUrl, limit = 5) {
+      const proxies = [
+        `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`,
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(rssUrl)}`
+      ];
+
+      for (const endpoint of proxies) {
+        try {
+          const res = await fetch(endpoint);
+          if (!res.ok) continue;
+          const text = await res.text();
+          try {
+            const json = JSON.parse(text);
+            if (Array.isArray(json.items) && json.items.length > 0) {
+              return json.items.slice(0, limit).map(it => ({ title: it.title, link: it.link }));
+            }
+          } catch (e) {
+            const parser = new DOMParser();
+            const xml = parser.parseFromString(text, 'text/xml');
+            const nodes = Array.from(xml.querySelectorAll('item')).slice(0, limit);
+            if (nodes.length > 0) {
+              return nodes.map(n => ({
+                title: n.querySelector('title')?.textContent || '제목 없음',
+                link: n.querySelector('link')?.textContent || '#'
+              }));
+            }
+          }
+        } catch (e) {}
+      }
       return null;
     }
 
@@ -1150,45 +1157,55 @@
       const meal = ONBIT_MEAL_DB[`${mm}-${dd}`];
       const mealHtml = meal ? `<strong>[${meal.kcal}]</strong><br>${meal.menu.join(', ')}` : '등록된 급식 정보 없음';
       const ttHtml = db.timetable[now.getDay()] || '주말 휴식일';
-      const memHtml = db.memories.length > 0 ? db.memories.map(m => `• ${m.text}`).join('<br>') : '저장된 메모 없음';
+      const ddayHtml = getDDayStatusText();
 
       document.getElementById('newspaper-content').innerHTML = `
         <div class="paper-masthead">
-          <div class="paper-title">THE J.A.R.V.I.S. DAILY</div>
-          <div class="paper-meta"><span>대한민국 실시간 뉴스 · 온빛초 특보</span><span>${dateStr}</span><span>${db.userName || '주인'} 님</span></div>
+          <div class="paper-title">THE J.A.R.V.I.S. WORLD DAILY</div>
+          <div class="paper-meta"><span>대한민국 · 해외 실시간 뉴스</span><span>${dateStr}</span><span>${db.userName || '주인'} 님</span></div>
         </div>
-        <div class="paper-headline">대한민국 실시간 주요 뉴스 & 데일리 브리핑</div>
+        <div class="paper-headline">국내·해외 실시간 헤드라인 & 데일리 브리핑</div>
         <div class="paper-grid">
-          <div class="paper-box" style="grid-column: span 2;">
-            <h4>📰 대한민국 실시간 뉴스 헤드라인</h4>
-            <div id="live-news-box">실시간 뉴스를 불러오는 중입니다...</div>
+          <div class="paper-box">
+            <h4>🇰🇷 대한민국 실시간 뉴스</h4>
+            <div id="kor-news-box">국내 뉴스 불러오는 중...</div>
+          </div>
+          <div class="paper-box">
+            <h4>🌍 해외(글로벌) 실시간 뉴스</h4>
+            <div id="world-news-box">해외 뉴스 불러오는 중...</div>
           </div>
           <div class="paper-box"><h4>🍽 오늘의 급식</h4><div>${mealHtml}</div></div>
-          <div class="paper-box"><h4>📚 오늘의 시간표</h4><div>${ttHtml}</div></div>
-          <div class="paper-box"><h4>🧠 장기 기억 메모</h4><div>${memHtml}</div></div>
-          <div class="paper-box"><h4>🏆 게임 누적 점수</h4><div>${db.gameScore} PTS</div></div>
+          <div class="paper-box"><h4>📚 오늘의 시간표 & 디데이</h4><div>${ttHtml}<br><strong>${ddayHtml}</strong></div></div>
         </div>
         <div class="modal-actions"><button class="hud-btn" type="button" onclick="closeNewspaperUI()">닫기</button></div>
       `;
       document.getElementById('newspaper-modal').classList.remove('hidden');
-      addLog('신문 UI 열람', 'info');
+      addLog('국내·해외 신문 열람', 'info');
 
-      const newsItems = await fetchKoreaLiveNews();
-      const newsBox = document.getElementById('live-news-box');
-      if (!newsBox) return;
-      if (newsItems) {
-        newsBox.innerHTML = `<ul class="news-list">${newsItems.map(item =>
-          `<li>• <a href="${item.link}" target="_blank" rel="noopener noreferrer">${item.title}</a></li>`
-        ).join('')}</ul>`;
-      } else {
-        newsBox.textContent = '네트워크 상태에 따라 실시간 헤드라인을 불러오지 못했습니다. 잠시 후 다시 열어주세요.';
+      const [korItems, worldItems] = await Promise.all([
+        fetchRssItems('https://news.google.com/rss?hl=ko&gl=KR&ceid=KR:ko', 5),
+        fetchRssItems('https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en', 5)
+      ]);
+
+      const korBox = document.getElementById('kor-news-box');
+      const worldBox = document.getElementById('world-news-box');
+
+      if (korBox) {
+        korBox.innerHTML = korItems
+          ? `<ul class="news-list">${korItems.map(i => `<li>• <a href="${i.link}" target="_blank" rel="noopener noreferrer">${i.title}</a></li>`).join('')}</ul>`
+          : '국내 뉴스 피드 응답 지연';
+      }
+      if (worldBox) {
+        worldBox.innerHTML = worldItems
+          ? `<ul class="news-list">${worldItems.map(i => `<li>• <a href="${i.link}" target="_blank" rel="noopener noreferrer">${i.title}</a></li>`).join('')}</ul>`
+          : '해외 뉴스 피드 응답 지연';
       }
     }
 
     function closeNewspaperUI() { document.getElementById('newspaper-modal').classList.add('hidden'); }
 
     /* =========================================================
-       6. 게임 UI (105문항 퀴즈 + 내 정답 스무고개 + 숫자 맞추기 + 반응속도)
+       게임 UI (105문항 퀴즈 + 내 정답 스무고개 + 숫자 + 반응속도)
     ========================================================= */
     const BASE_QUIZ_BANK = [
       { q: "한국사: 고조선을 건국한 인물은 누구일까요?", opts: ['단군왕검', '주몽', '박혁거세'], ans: 0 },
@@ -1340,8 +1357,8 @@
       db.gameScore += 10;
       savePersistentDB(db);
       fb.style.color = 'var(--accent)';
-      fb.textContent = `반응속도 ${ms}ms! (+10점) 다시 하려면 1.5초 후 자동 초기화됩니다.`;
-      setTimeout(() => renderGameBoard(), 1500);
+      fb.textContent = `반응속도 ${ms}ms! (+10점)`;
+      setTimeout(() => renderGameBoard(), 1400);
     }
 
     function setSecretWord() {
@@ -1382,9 +1399,6 @@
       }
     }
 
-    /* =========================================================
-       7. 모드 동기화, 파형, 시계, 로그, 기억 메모
-    ========================================================= */
     function syncModeUI() {
       document.body.classList.remove('theme-combat', 'theme-stealth', 'mode-meal', 'mode-sleep');
       if (db.theme === 'combat') document.body.classList.add('theme-combat');
@@ -1403,13 +1417,13 @@
       else { activePill.textContent = 'MODE: ACTIVE'; activePill.className = 'mode-pill active'; }
 
       protoPill.textContent = `PROTO: ${db.theme === 'combat' ? 'COMBAT' : db.theme === 'stealth' ? 'STEALTH' : 'STANDARD'}`;
-      enginePill.textContent = 'AI: v6.0 CONTEXT';
+      enginePill.textContent = 'AI: v7.0 FACT-ENGINE';
       mealBtn.classList.toggle('mode-active', !!db.mealMode);
       document.getElementById('tag-meal-mode').textContent = db.mealMode ? 'ON' : 'OFF';
       sleepBtn.classList.toggle('mode-active', !!db.sleepMode);
       document.getElementById('tag-sleep-mode').textContent = db.sleepMode ? 'ON' : 'OFF';
       document.getElementById('footer-left').innerHTML =
-        `LINK: <span class="status-online">CONTEXT v6.0</span> | MODE: ${db.sleepMode ? 'SLEEP' : db.mealMode ? 'MEAL' : 'ACTIVE'}`;
+        `LINK: <span class="status-online">FACT v7.0</span> | MODE: ${db.sleepMode ? 'SLEEP' : db.mealMode ? 'MEAL' : 'ACTIVE'}`;
     }
 
     async function toggleMealMode(forceState = null) {
@@ -1438,7 +1452,7 @@
         document.getElementById('ai-response').innerText = '수면모드입니다.';
       } else {
         syncModeUI(); setCoreState('', 'READY');
-        const msg = '깨어났습니다!';
+        const msg = '깨어났습니다.';
         document.getElementById('ai-response').innerText = msg; speak(msg);
       }
       updateFooterStatus();
@@ -1450,7 +1464,7 @@
     function renderVisualizer() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       if (db.sleepMode) { requestAnimationFrame(renderVisualizer); return; }
-      const cx = canvas.width / 2, cy = canvas.height / 2, baseRadius = 80, bars = 52;
+      const cx = canvas.width / 2, cy = canvas.height / 2, baseRadius = 76, bars = 52;
       const primaryColor = getComputedStyle(document.body).getPropertyValue('--primary').trim() || '#00f0ff';
       const accentColor = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#52ffa8';
       phase += 0.08;
@@ -1516,9 +1530,6 @@
       document.getElementById('status-label').textContent = labelText || 'READY';
     }
 
-    /* =========================================================
-       8. 사람처럼 자연스러운 음성 합성 (호흡·억양 완급 적용)
-    ========================================================= */
     let cachedVoices = [];
     function loadVoices() { if ('speechSynthesis' in window) cachedVoices = window.speechSynthesis.getVoices(); }
     if ('speechSynthesis' in window) { loadVoices(); window.speechSynthesis.onvoiceschanged = loadVoices; }
@@ -1567,8 +1578,6 @@
       if (cachedVoices.length === 0) loadVoices();
       const preferMale = (db.voiceType === 'onyx' || db.voiceType === 'echo');
       const bestVoice = pickBestKoreanVoice(preferMale);
-
-      // 쉼표와 문장 부호 단위로 자연스러운 호흡 분할
       const phrases = cleanText.split(/(?<=[,.!?])\s+/).filter(Boolean);
       let idx = 0;
 
@@ -1580,24 +1589,17 @@
         }
         const chunk = phrases[idx++].trim();
         if (!chunk) { playNext(); return; }
-
         const utt = new SpeechSynthesisUtterance(chunk);
         utt.lang = 'ko-KR';
         if (bestVoice) utt.voice = bestVoice;
-
-        // 질문·감탄·평서문에 따른 사람 같은 억양과 속도 변화
         const isQuestion = chunk.endsWith('?');
         const isExclaim = chunk.endsWith('!');
         utt.rate = isExclaim ? 1.07 : 1.03;
         utt.pitch = preferMale
           ? (isQuestion ? 1.01 : isExclaim ? 0.99 : 0.95)
           : (isQuestion ? 1.09 : isExclaim ? 1.07 : 1.02);
-
         utt.onstart = () => setCoreState('speaking', 'SPEAKING');
-        utt.onend = () => {
-          const pauseMs = chunk.endsWith(',') ? 120 : 210;
-          setTimeout(playNext, pauseMs);
-        };
+        utt.onend = () => { setTimeout(playNext, chunk.endsWith(',') ? 120 : 200); };
         utt.onerror = playNext;
         window.speechSynthesis.speak(utt);
       }
@@ -1615,12 +1617,9 @@
       const wasSleep = db.sleepMode; db.sleepMode = false;
       const tempName = document.getElementById('setting-username').value.trim() || db.userName || '주인';
       db.voiceType = document.getElementById('setting-voice-type').value;
-      speak(`안녕하세요, ${tempName} 님. 호흡과 억양을 다듬은 자연스러운 목소리 테스트입니다!`, () => { db.sleepMode = wasSleep; });
+      speak(`안녕하세요, ${tempName} 님. 팩트 브리핑 음성 테스트입니다.`, () => { db.sleepMode = wasSleep; });
     }
 
-    /* =========================================================
-       9. 음성 인식, 타이머, 급식, 날씨, 시간표, 명령 라우터
-    ========================================================= */
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognition = null;
     if (SpeechRecognition) {
@@ -1742,16 +1741,14 @@
     function getTimetableReport(queryText = '') {
       const dayMap = { '월요일': 1, '화요일': 2, '수요일': 3, '목요일': 4, '금요일': 5 };
       for (const [label, idx] of Object.entries(dayMap)) {
-        if (queryText.includes(label)) {
-          return `${label} 시간표는 ${db.timetable[idx]}입니다.`;
-        }
+        if (queryText.includes(label)) return `${label} 시간표: ${db.timetable[idx]}`;
       }
       const target = resolveTargetDate(queryText);
       const dayIdx = target.getDay();
       const days = ['일', '월', '화', '수', '목', '금', '토'];
       const label = queryText.includes('내일') ? '내일' : '오늘';
       if (dayIdx === 0 || dayIdx === 6) return `${label}(${days[dayIdx]}요일)은 주말입니다.`;
-      return `${label}(${days[dayIdx]}요일) 시간표는 ${db.timetable[dayIdx]}입니다.`;
+      return `${label}(${days[dayIdx]}요일) 시간표: ${db.timetable[dayIdx]}`;
     }
 
     async function processCommand(rawText) {
@@ -1764,13 +1761,13 @@
         return;
       }
 
-      if (text.includes('신문') || text.includes('뉴스')) { openNewspaperUI(); speak('실시간 뉴스 신문을 열었습니다.'); return; }
+      if (text.includes('신문') || text.includes('뉴스')) { openNewspaperUI(); speak('국내·해외 실시간 뉴스 신문을 열었습니다.'); return; }
       if (text.includes('게임') || text.includes('퀴즈') || text.includes('스무고개') || text.includes('반응속도')) { openGameUI(); speak('게임 화면을 열었습니다.'); return; }
       if (text.includes('수면모드') || text.includes('수면 모드')) { toggleSleepMode(true); return; }
       if (text.includes('급식모드') || text.includes('급식 모드')) { await toggleMealMode(!text.includes('끄') && !text.includes('해제')); return; }
       if (text.includes('기억해')) {
         const saved = addMemory(text);
-        const msg = saved ? `"${saved}" 기억했습니다.` : '기억할 내용을 말씀해 주세요.';
+        const msg = saved ? `저장 완료: ${saved}` : '저장할 내용을 입력해 주세요.';
         document.getElementById('ai-response').innerText = msg; speak(msg); return;
       }
       if (text.includes('타이머')) {
@@ -1795,7 +1792,7 @@
         document.getElementById('ai-response').innerText = ttMsg; speak(ttMsg); return;
       }
 
-      const reply = await smartContextualAI(text);
+      const reply = await factUniversalEngine(text);
       document.getElementById('ai-response').innerText = reply;
       speak(reply);
     }
@@ -1825,7 +1822,8 @@
     function greetUser() {
       syncModeUI(); renderMemories();
       if (db.sleepMode) { setCoreState('', 'SLEEPING'); document.getElementById('ai-response').innerText = '수면모드입니다.'; return; }
-      const greeting = `어서 오세요, ${db.userName} 님.`;
+      const ddayPart = db.dday ? ` ${getDDayStatusText()}.` : '';
+      const greeting = `${db.userName} 님, 시스템 준비 완료.${ddayPart}`;
       document.getElementById('ai-response').innerText = greeting;
       addLog(`인증 완료: ${db.userName}`, 'ok'); speak(greeting);
     }
@@ -1884,7 +1882,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      addLog('자비스 v6.0 가동 완료', 'ok'); syncModeUI();
+      addLog('자비스 v7.0 가동 완료', 'ok'); syncModeUI();
       if (!db.userName) {
         const welcomePrompt = '어서 오세요, 주인님. 성함을 알려주세요.';
         document.getElementById('ai-response').innerText = welcomePrompt;
